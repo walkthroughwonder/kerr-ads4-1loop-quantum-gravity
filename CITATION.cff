@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this software or dataset, please cite it using the metadata below."
+type: software
+title: "Non-Perturbative One-Loop Quantum Gravity on Rotating 4D Kerr and Kerr-AdS4 Black Holes"
+version: 1.0.0
+date-released: "2026-12-01"
+license: MIT
+authors:
+  - family-names: "Rosero"
+    given-names: "Edwin"
+repository-code: "https://github.com/walkthroughwonder/kerr-ads4-1loop-quantum-gravity"
+keywords:
+  - quantum gravity
+  - Kerr black hole
+  - Kerr-AdS4
+  - Schwarzian modes
+  - Lichnerowicz operator
+  - Gross-Perry-Yaffe negative mode
+  - exceptional point
+  - PT symmetry
+  - heat kernel
+  - Weyl anomaly
+  - near-extremal black holes
+abstract: >-
+  Standalone first-principles 2D (r, theta) computational and analytical suite for
+  non-perturbative one-loop quantum gravity on rotating 4D Euclidean Kerr and Kerr-AdS4
+  spacetimes: (K1) first numerical observation of the sign-changing 2D polar Weyl anomaly
+  on physical-spin complex Kerr inside the exact Kay-Wald velocity-of-light cavity
+  (un-diluted cavity error -0.0206%, 144-cell Pearson r = 1.000000); (K2) 10-14 digit
+  non-perturbative 4D Kerr Gross-Perry-Yaffe negative mode flow across 0 <= a/M <= 0.99
+  and real-section alpha/M <= 1.20; (K3) first full-spacetime 2D (r, theta) numerical
+  construction of near-extremal 4D Kerr-AdS4 Schwarzian and negative U(1)_phi rotational
+  Lichnerowicz eigenmodes, first-principles universal Schwarzian slope theorem via
+  G C_Sch Xi_ext === r_+ L_2^2 verified to 2.3e-5, purely analytic O(T_H^2) subleading
+  law c_n = alpha_2 n^2 + alpha_1 |n|, 2D vector-ghost exclusion (O_gh >= +5.47/L^2),
+  and a 3-grid-verified PT-symmetry-breaking Exceptional Point at T_EP ~ 0.01779; and
+  (K4) 2D rotating Kerr Dirac twisted co-rotating spin-structure control (1.83e11x).
