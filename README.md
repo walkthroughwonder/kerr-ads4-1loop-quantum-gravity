@@ -1,7 +1,10 @@
 # Non-Perturbative One-Loop Quantum Gravity on Rotating 4D Kerr and Kerr–AdS₄ Black Holes
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24717015.svg)](https://doi.org/10.5281/zenodo.24717015)
+
 Standalone, zero-circularity computational and analytical suite for non-perturbative two-dimensional $(r, \theta)$ one-loop quantum gravity on rotating 4D Euclidean Kerr and Kerr–AdS₄ spacetimes (C++20 + Python/SymPy/SciPy, zero background subtraction, zero finite differences in tetrad/spin-connection/curvature assembly via forward-mode `ComplexDual` autodiff to $10^{-16}$).
 
+- **Zenodo Concept DOI (all versions):** [`10.5281/zenodo.24717015`](https://doi.org/10.5281/zenodo.24717015) · **Version `v1.0.0` DOI:** [`10.5281/zenodo.24717016`](https://doi.org/10.5281/zenodo.24717016)
 - **Paper PDF:** [`paper/kerr_1loop_quantum_gravity_2026.pdf`](paper/kerr_1loop_quantum_gravity_2026.pdf)
 - **LaTeX Source:** [`paper/paper.tex`](paper/paper.tex) & [`paper/references.bib`](paper/references.bib)
 - **Audit Gate:** `24/24` non-circular verification checks (`bash reproduce_all.sh --verify-fast`)

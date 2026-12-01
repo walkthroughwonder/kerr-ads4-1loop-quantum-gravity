@@ -3,6 +3,7 @@ message: "If you use this software or dataset, please cite it using the metadata
 type: software
 title: "Non-Perturbative One-Loop Quantum Gravity on Rotating 4D Kerr and Kerr-AdS4 Black Holes"
 version: 1.0.0
+doi: 10.5281/zenodo.24717016
 date-released: "2026-12-01"
 license: MIT
 authors:
