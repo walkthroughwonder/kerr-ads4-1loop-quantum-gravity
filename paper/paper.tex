@@ -1,3 +1,4 @@
+\ifx\XeTeXversion\undefined\pdfoutput=1\fi
 \documentclass[11pt,a4paper]{article}
 
 \usepackage[margin=0.85in]{geometry}
@@ -36,7 +37,7 @@
 \title{\vspace{-1.2cm}\bfseries Non-Perturbative One-Loop Quantum Gravity on Rotating 4D Kerr and Kerr--$\AdS_4$ Black Holes:\\[4pt]
 \large Polar Weyl Anomaly Sign-Flip, 14-Digit GPY Flow, Full-Spacetime 2D Schwarzian Modes, and a $\mathcal{PT}$-Breaking Rotational Exceptional Point}
 
-\author{Edwin Rosero\thanks{Independent Researcher. Computational architecture and verification assisted by Google Gemini 4. Code, proofs, and datasets: \url{https://github.com/walkthroughwonder/kerr-ads4-1loop-quantum-gravity}.}}
+\author{Edwin Rosero\thanks{Independent Researcher. Computational architecture and verification assisted by Google Gemini 4. Code, proofs, and datasets: \url{https://github.com/walkthroughwonder/kerr-ads4-1loop-quantum-gravity} (Zenodo DOI: \href{https://doi.org/10.5281/zenodo.24717016}{10.5281/zenodo.24717016}).}}
 
 \date{December 2026}
 
@@ -274,7 +275,7 @@ unifying extremal 4D Reissner--Nordstr\"om--$\AdS_4$ ($a_{\mathrm{ext}} = 0 \Rig
 \begin{proof}
 Every step is verified to exact rational zero in \texttt{02\_nhek\_\allowbreak schwarzian\_\allowbreak analytic\_\allowbreak proof.py}:
 \begin{enumerate}
-  \item \emph{Exact Throat Radius and Thermodynamic Cancellation Identity:} Near extremality, $\Delta_r(r) = \frac{1}{2}\Delta_r''(r_+)(r - r_+)^2 = \frac{r_+^2 + a_{\mathrm{ext}}^2}{L_2^2}(r - r_+)^2$, giving the $\AdS_2$ throat radius $L_2^2 = \frac{2 L^2 r_+^2(L^2 + r_+^2)}{L^4 + 6L^2 r_+^2 - 3r_+^4}$. Differentiating the Bekenstein--Hawking entropy $S = \pi(r_+^2 + a^2)/(G\Xi)$ and physical angular momentum $J = a M/(G\Xi^2)$ yields the canonical Schwarzian coupling $C_{\mathrm{Sch}} \equiv \frac{1}{4\pi^2}(\partial S/\partial T_H)_J = \frac{2 L^4 r_+^3(L^2 - r_+^2)}{G(L^2 - 3r_+^2)(L^4 + 6L^2 r_+^2 - 3r_+^4)}$. Multiplying by $G\Xi_{\mathrm{ext}}$ cancels every quartic and quadratic polynomial in $r_+/L$ identically:
+  \item \emph{Exact Throat Radius and Thermodynamic Cancellation Identity:} Near extremality, $\Delta_r(r) = \frac{1}{2}\Delta_r''(r_+)(r - r_+)^2 = \frac{r_+^2 + a_{\mathrm{ext}}^2}{L_2^2}(r - r_+)^2$, giving the $\AdS_2$ throat radius $L_2^2 = \frac{2 L^2 r_+^2(L^2 + r_+^2)}{L^4 + 6L^2 r_+^2 - 3r_+^4}$. Differentiating the physical 4D Kerr--$\AdS_4$ Bekenstein--Hawking entropy $S = \pi(r_+^2 + a^2)/(G\Xi)$ and angular momentum $J = a M/(G\Xi^2)$~\cite{Gibbons2005} yields the canonical Schwarzian coupling $C_{\mathrm{Sch}} \equiv \frac{1}{4\pi^2}(\partial S/\partial T_H)_J = \frac{2 L^4 r_+^3(L^2 - r_+^2)}{G(L^2 - 3r_+^2)(L^4 + 6L^2 r_+^2 - 3r_+^4)}$. Multiplying by $G\Xi_{\mathrm{ext}}$ cancels every quartic and quadratic polynomial in $r_+/L$ identically:
   \begin{equation}
     G\, C_{\mathrm{Sch}}\, \Xi_{\mathrm{ext}} \equiv r_+ L_2^2.
     \label{eq:miraculous_id}
@@ -360,7 +361,7 @@ which predicts $c_4^{\mathrm{pred}} = -467.43$ against the independent numerical
 \label{sec:k3_rotational}
 Simultaneously with the positive Schwarzian tower, our 10-component solver uncovers a strictly negative transverse-traceless Matsubara tower ($n_\tau \ge 1$) localized in the near-horizon throat ($99.9999\%$ norm inside $r \le 2 r_+$) and dominated by the spin-$+1$ Kaluza--Klein graviphoton component $V_{3+}$ ($85\%$, coupled to $H_{++} \approx 41\%$ and $V_{2+} \approx 32\%$). Two rigorous first-principles checks establish its physical origin and rule out gauge artifacts:
 \begin{enumerate}
-  \item \emph{Grand-Canonical Rotational Instability Sign (\texttt{03\_\allowbreak rotational\_\allowbreak kk\_\allowbreak analytic\_\allowbreak check.py}):} Symbolic differentiation of extremal 4D Kerr--$\AdS_4$ thermodynamics proves that throughout $0 < r_+/L < 1/\sqrt{3}$, the canonical specific heat $C_J = (\partial S/\partial T_H)_J > 0$ is strictly positive (explaining $\lambda_n^{\mathrm{Sch}} > 0$), whereas both the grand-canonical specific heat $C_\Omega = (\partial S/\partial T_H)_\Omega < 0$ and the isothermal rotational susceptibility
+  \item \emph{Grand-Canonical Rotational Instability Sign (\texttt{03\_\allowbreak rotational\_\allowbreak kk\_\allowbreak analytic\_\allowbreak check.py}):} Symbolic differentiation of extremal 4D Kerr--$\AdS_4$ thermodynamics~\cite{Gibbons2005} proves that throughout $0 < r_+/L < 1/\sqrt{3}$, the canonical specific heat $C_J = (\partial S/\partial T_H)_J > 0$ is strictly positive (explaining $\lambda_n^{\mathrm{Sch}} > 0$), whereas both the grand-canonical specific heat $C_\Omega = (\partial S/\partial T_H)_\Omega < 0$ and the isothermal rotational susceptibility
   \begin{equation}
     \chi_J \equiv \left(\frac{\partial J}{\partial \Omega_H}\right)_T
     = -\frac{4 L^6 r_+^3 (L^4 + 6 L^2 r_+^2 - 3 r_+^4)}{G(L^2 - 3r_+^2)^3 (L^4 + 3r_+^4)} < 0
@@ -421,7 +422,8 @@ Solving $-\slashed{D}^2\psi = \lambda\psi$ on physical-spin rotating 4D Kerr ($a
 We have demonstrated that genuine 2D $(r,\theta)$ one-loop quantum gravity calculations on rotating 4D Kerr and Kerr--$\AdS_4$ black holes can be carried out non-perturbatively to 10--14 digits without spherical symmetry, background subtraction, or near-horizon approximations. Five concrete directions follow directly from the tools and discoveries established here: (i) extending Exp.~K1 to spin-$1$ Maxwell and spin-$2$ Lichnerowicz heat kernels on complex rotating Kerr inside the Kay--Wald cavity; (ii) evaluating the full one-loop functional determinant prefactor (fixing the $O(1)$ constant multiplying $T_H^{3/2}e^{S_0}$) directly from our full-spacetime Kerr--$\AdS_4$ spectrum; (iii) deriving analytically the exact closed-form curve $b_1^{\mathrm{rot}}(r_+/L)$ and mapping the complete $\mathcal{PT}$-Exceptional Point locus $T_{\mathrm{EP}}(r_+/L, n_\tau)$ across Kerr--$\AdS_4$ parameter space; (iv) tracking the $m_\phi \neq 0$ superradiant spectrum across the Hawking--Reall threshold $\Omega_H L = 1$~\cite{Hawking1999}; and (v) applying the zero-FD \texttt{ComplexDual} Carter tetrad solver to rotating 4D Kerr--Newman--$\AdS_4$ coupled gravito-electromagnetic Schwarzian modes.
 
 \section*{Data Availability and Reproducibility}
-All C++20 and Python source code, first-principles symbolic proofs, raw multi-mesh/multi-grid datasets, publication figures, and a single-command 24-gate verification harness (\texttt{reproduce\_all.sh}) are archived under the MIT License at \url{https://github.com/walkthroughwonder/kerr-ads4-1loop-quantum-gravity}.
+All C++20 and Python source code, first-principles symbolic proofs, raw multi-mesh/multi-grid datasets, publication figures, and a single-command 24-gate verification harness (\texttt{reproduce\_all.sh}) are permanently archived under the MIT License on GitHub at\\
+\url{https://github.com/walkthroughwonder/kerr-ads4-1loop-quantum-gravity} and on Zenodo under version DOI~\href{https://doi.org/10.5281/zenodo.24717016}{\texttt{10.5281/zenodo.24717016}} (concept DOI~\href{https://doi.org/10.5281/zenodo.24717015}{\texttt{10.5281/zenodo.24717015}}).
 
 {\small
 \bibliographystyle{unsrt}
