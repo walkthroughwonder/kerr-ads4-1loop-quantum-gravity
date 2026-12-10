@@ -1,6 +1,6 @@
 {
   "title": "Non-Perturbative One-Loop Quantum Gravity on Rotating 4D Kerr and Kerr-AdS4 Black Holes: Polar Weyl Anomaly Sign-Flip, 14-Digit GPY Flow, Full-Spacetime 2D Schwarzian Modes, and a PT-Breaking Rotational Exceptional Point",
-  "description": "Standalone first-principles C++20 and Python/SymPy/SciPy computational suite, symbolic proofs, raw multi-mesh/multi-grid datasets, publication figures, and LaTeX/PDF manuscript for non-perturbative one-loop quantum gravity on 4D rotating Euclidean Kerr and Kerr-AdS4 spacetimes. Features (K1) first 2D (r, theta) numerical observation of the sign-changing polar Weyl anomaly on physical-spin complex Kerr inside the Kay-Wald cavity (un-diluted cavity error -0.0206%, 2D Pearson r = 1.000000), (K2) 10-14 digit 4D Kerr GPY negative mode table across 0 <= a/M <= 0.99, (K3) first full-spacetime 2D (r, theta) 10-component Lichnerowicz construction on rotating 4D Kerr-AdS4 extending the 1D spherical numerical program of Kolanowski et al. (arXiv:2409.16248v2), a first-principles universal Schwarzian slope theorem via G C_Sch Xi_ext === r_+ L_2^2 verified to 2.3e-5, purely analytic O(T_H^2) subleading coefficients c_n = alpha_2 n^2 + alpha_1 |n|, vector-ghost exclusion (O_gh >= +5.47/L^2), and a 3-grid-verified PT-symmetry-breaking Exceptional Point at T_EP ~ 0.01779, and (K4) 2D rotating Kerr Dirac twisted spin-structure control (1.83e11x separation). Passes 24/24 non-circular verification gates.",
+  "description": "Standalone first-principles C++20 and Python/SymPy/SciPy computational suite, symbolic proofs, raw multi-mesh/multi-grid datasets, publication figures, and 17-page LaTeX/PDF manuscript for non-perturbative one-loop quantum gravity on 4D rotating Euclidean Kerr and Kerr-AdS4 spacetimes. Features (K1) first 2D (r, theta) numerical observation of the sign-changing polar Weyl anomaly on physical-spin complex Kerr inside the Kay-Wald cavity (un-diluted cavity error -0.0206%, 2D Pearson r = 1.000000), (K2) 10-14 digit 4D Kerr GPY negative mode table across 0 <= a/M <= 0.99, (K3) first full-spacetime 2D (r, theta) 10-component Lichnerowicz construction on rotating 4D Kerr-AdS4 extending the 1D spherical numerical program of Kolanowski et al. (arXiv:2409.16248v2), a first-principles universal Schwarzian slope theorem via G C_Sch Xi_ext === r_+ L_2^2 verified to 2.3e-5, purely analytic O(T_H^2) subleading coefficients c_n = alpha_2 n^2 + alpha_1 |n|, vector-ghost exclusion (O_gh >= +5.47/L^2), and a 3-grid-verified PT-symmetry-breaking Exceptional Point at T_EP ~ 0.01779, (K4) 2D rotating Kerr Dirac twisted spin-structure control (1.83e11x separation), and (K5, Appendix A) independent curved P2 simplicial symmetric-tensor Lichnerowicz verification on unstructured 2D AdS2, 2D (y, theta) Kerr-AdS4 (0.0056%--0.0294% vs. Chebyshev; 0.024%--0.127% vs. Theorem 1), and unreduced 3D (X, Y, theta) tetrahedral Kerr-AdS4 with zero tau-Fourier ansatz and zero bolt BCs (spontaneous degenerate |n| >= 2 pairs, unreduced 3D 4-vector ghost >= +6.05/L^2 across all n_tau, polar-resolved spontaneous n_tau = 1 U(1)_phi pair, and 2D/3D combinatorial scalar graph Laplacian negative controls). Passes 32/32 non-circular verification gates.",
   "upload_type": "software",
   "license": "MIT",
   "creators": [
@@ -20,7 +20,9 @@
     "heat kernel",
     "Weyl anomaly",
     "near-extremal black holes",
-    "spectral collocation"
+    "spectral collocation",
+    "simplicial finite elements",
+    "discrete quantum gravity"
   ],
   "access_right": "open"
 }

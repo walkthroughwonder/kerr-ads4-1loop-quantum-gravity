@@ -29,11 +29,12 @@ else
 fi
 g++ -O3 -std=c++20 -pthread -Wall -Wextra -Wpedantic "$ROOT/src/kerr_2d_scalar_hk.cpp" -o "$BIN_HK"
 
-echo "[2/6] Running exact symbolic proofs (Einstein, Kretschmann, Carter, Bolt Spin, NHEK Theorem, Grand-Canonical Sign)..."
+echo "[2/6] Running exact symbolic proofs (Einstein, Kretschmann, Carter, Bolt Spin, NHEK Theorem, Grand-Canonical Sign, K5 Simplicial Stokes)..."
 "$PY" "$ROOT/src/00_kerr_symbolic_ground_truth.py"
 "$PY" "$ROOT/src/01_kerr_2d_operators_sympy.py"
 "$PY" "$ROOT/src/02_nhek_schwarzian_analytic_proof.py"
 "$PY" "$ROOT/src/03_rotational_kk_analytic_check.py"
+"$PY" "$ROOT/src/k5_simplicial_bridge_sympy.py"
 
 echo "[3/6] Running zero-circularity 2D vs. Carter (1e-16) & Zero-FD ComplexDual Lichnerowicz self-audits..."
 "$PY" "$ROOT/src/k1_verify_2d_vs_carter.py"
@@ -61,15 +62,20 @@ if [[ "$MODE" == "--full" ]]; then
   "$PY" "$ROOT/src/k3_deep_subleading_and_rotational.py"
   "$PY" "$ROOT/src/k3_pt_exceptional_point.py"
   "$PY" "$ROOT/src/k4_kerr_dirac_spin_structure.py"
+  "$PY" "$ROOT/src/k5_simplicial_ads2_unstructured.py"
+  "$PY" "$ROOT/src/k5_simplicial_kerr_ads4_2d.py"
+  "$PY" "$ROOT/src/k5_simplicial_kerr_ads4_3d.py"
+  "$PY" "$ROOT/src/k5_simplicial_kerr_ads4_3d_ghost.py"
   "$PY" "$ROOT/src/render_fig1_overview.py"
   "$PY" "$ROOT/src/render_fig2_k3_deep.py"
+  "$PY" "$ROOT/src/render_fig3_k5_simplicial_bridge.py"
 else
   echo "[4/6] Running read-only fast live verification (K1 bit-for-bit re-analysis + K4 live Dirac 3-grid audit)..."
   "$PY" "$ROOT/src/k1_analyze_2d_heat_kernel.py" --verify-only
   "$PY" "$ROOT/src/k4_kerr_dirac_spin_structure.py" --verify-only
 fi
 
-echo "[5/6] Running 24-gate non-circular verification suite..."
+echo "[5/6] Running 32-gate non-circular verification suite..."
 "$PY" "$ROOT/src/verify_all_kerr_discoveries.py"
 
 echo "[6/6] Verifying SHA-256 manifest..."

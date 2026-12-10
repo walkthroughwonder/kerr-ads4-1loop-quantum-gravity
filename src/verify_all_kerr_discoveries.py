@@ -151,17 +151,82 @@ def main():
          cd["ap_23"] < 1e-12 and cd["per_23"] > 1e-3,
          f"AP |G3-G2|={cd['ap_23']:.2e} vs PER(all-odd) |G3-G2|={cd['per_23']:.2e} (ratio {cd['per_23']/cd['ap_23']:.1e}x!)")
 
-    # Figures exist (both dark + print for Fig 1 and Fig 2!)
+    # --- K5: Simplicial Curved P2 Lichnerowicz Bridge (2D AdS2 + 2D/3D 4D Kerr-AdS4 + Scalar Controls) ---
+    k5a = json.loads((DATA / "k5_simplicial_ads2_results.json").read_text())
+    k5a_t3 = k5a["meshes"][2]
+    k5a_r2 = k5a["roache"]["n=2 (mode 0)"]
+    k5a_ctrl = k5a["scalar_combinatorial_control"]
+    gate("K5A: Unstructured AdS2 P2 |n|>=2 & Scalar Control",
+         k5a_t3["modes"][0]["dom_n"] == 2 and k5a_t3["modes"][2]["dom_n"] == 3
+         and k5a_r2["p_obs"] > 3.5 and k5a_t3["modes"][0]["radial_pearson_r"] > 0.9999
+         and k5a_t3["min_ghost_eval"] > 2.0 and k5a_ctrl[0]["dom_n"] == 0,
+         f"p_obs={k5a_r2['p_obs']:.3f}, rad_r={k5a_t3['modes'][0]['radial_pearson_r']:.6f}, gh={k5a_t3['min_ghost_eval']:+.4f}, scalar_ctrl n={k5a_ctrl[0]['dom_n']}")
+
+    k5b = json.loads((DATA / "k5_simplicial_kerr_2d_results.json").read_text())
+    k5b_st = k5b["gate_G1_stokes"]
+    k5b_r = k5b["gate_G2A_3mesh_convergence"]["roache"]
+    k5b_sl = k5b["gate_G2B_TH_sweep"]["slope_fits"]
+    k5b_r32 = k5b["gate_G2B_TH_sweep"]["ratio_3_2_extrap"]
+    k5b_r42 = k5b["gate_G2B_TH_sweep"]["ratio_4_2_extrap"]
+    k5b_n1 = k5b["gate_G2C_n1_sl2r_and_rot"]["meshes"]["M3 (fine)"]
+    k5b_a2 = k5b["gate_G3_m3_eigenvector_audits"]["2"]
+    k5b_gh = k5b["gate_G3B_vector_ghost"]
+    gate("K5B: 4D Kerr-AdS4 Simplicial Stokes & 3-Mesh Conv",
+         k5b_st["lich_10comp_stokes_rel_err"] < 1e-13 and k5b_st["ghost_4comp_stokes_rel_err"] < 1e-13
+         and k5b_r["2"]["rel_err_M3_vs_cheb"] < 1e-4 and k5b_r["3"]["rel_err_M3_vs_cheb"] < 2e-4
+         and k5b_r["4"]["rel_err_M3_vs_cheb"] < 5e-4,
+         f"Stokes={k5b_st['lich_10comp_stokes_rel_err']:.1e}/{k5b_st['ghost_4comp_stokes_rel_err']:.1e}, M3 err n=2/3/4: {100*k5b_r['2']['rel_err_M3_vs_cheb']:.4f}%/{100*k5b_r['3']['rel_err_M3_vs_cheb']:.4f}%/{100*k5b_r['4']['rel_err_M3_vs_cheb']:.4f}%")
+    gate("K5B: Simplicial T_H->0 Slopes vs Thm 1 & Ratios",
+         k5b_sl["2"]["rel_err_quad"] < 5e-4 and k5b_sl["3"]["rel_err_quad"] < 1e-3
+         and k5b_sl["4"]["rel_err_quad"] < 2e-3
+         and abs(k5b_r32 - 1.5) < 1e-3 and abs(k5b_r42 - 2.0) < 3e-3,
+         f"slope errs n=2/3/4: {100*k5b_sl['2']['rel_err_quad']:.3f}%/{100*k5b_sl['3']['rel_err_quad']:.3f}%/{100*k5b_sl['4']['rel_err_quad']:.3f}%, r32={k5b_r32:.5f}, r42={k5b_r42:.5f}")
+    gate("K5B: Simplicial n=1 SL(2,R) & U(1)_phi Rot Mode",
+         k5b_n1["sl2r_protected_no_pos_schwarzian"] and k5b_n1["rel_err_rot_vs_cheb"] < 5e-3
+         and k5b_n1["rot_trace_L2_rel"] < 1e-13,
+         f"pos(0,1)=[], lam_rot={k5b_n1['lambda_rot']:+.6f} (err={100*k5b_n1['rel_err_rot_vs_cheb']:.3f}%), V3+={k5b_n1['rot_comp_fracs']['V3+']:.4f}")
+    gate("K5B: Simplicial TT Audits & 4-Vector Ghost Gap",
+         k5b_a2["hpp_frac"] > 0.9999 and k5b_a2["trace_L2_rel"] < 1e-14
+         and k5b_a2["bolt_polar_max_dev"] < 0.005 and k5b_a2["rad_pearson_r_z30"] > 0.9999
+         and k5b_gh["all_strictly_above_edge"],
+         f"H++={k5b_a2['hpp_frac']:.6f}, bolt_dev={100*k5b_a2['bolt_polar_max_dev']:.3f}%, rad_r={k5b_a2['rad_pearson_r_z30']:.6f}, min_gh={k5b_gh['min_ghost_eval_overall']:+.4f}")
+
+    k5c = json.loads((DATA / "k5_simplicial_kerr_3d_results.json").read_text())
+    k5c_c3 = k5c["meshes"][2]
+    k5c_ctrl = k5c["scalar_3d_combinatorial_control"]
+    gate("K5C: Unreduced 3D Tet Kerr-AdS4 (Zero tau-Ansatz)",
+         k5c_c3["sym_err"] < 1e-14 and k5c_c3["sl2r_no_pos_below_n2"]
+         and k5c_c3["modes"][0]["dom_n"] == 2 and k5c_c3["modes"][0]["rel_err_vs_cheb"] < 0.02
+         and k5c_c3["modes"][0]["rad_pearson_r_z30"] > 0.9999
+         and k5c_c3["modes"][2]["dom_n"] == 3 and k5c_c3["modes"][4]["dom_n"] == 4
+         and k5c_ctrl[0]["dom_n"] == 0,
+         f"C3 ({k5c_c3['n_tets']} tets): n=2 err={100*k5c_c3['modes'][0]['rel_err_vs_cheb']:.2f}%, rad_r={k5c_c3['modes'][0]['rad_pearson_r_z30']:.5f}, |K-K^T|={k5c_c3['sym_err']:.1e}, 3D scalar n={k5c_ctrl[0]['dom_n']}")
+
+    k5g = json.loads((DATA / "k5_simplicial_kerr_3d_ghost_rot_results.json").read_text())
+    gh3 = k5g["unreduced_3d_vector_ghost"]
+    rot3 = k5g["unreduced_3d_rot_polar_nt8"]
+    gate("K5C: Unreduced 3D 4-Vector Ghost Gap (ALL n_tau)",
+         gh3["stokes_3d_err"] < 1e-12 and gh3["all_strictly_above_edge"] and gh3["min_ghost_3d_overall"] > 6.0,
+         f"3D Stokes={gh3['stokes_3d_err']:.2e}, min_gh_3D={gh3['min_ghost_3d_overall']:+.5f} (> +5.25/L^2 across ALL n_tau!)")
+    gate("K5C: Polar-Resolved 3D Spontaneous n=1 U(1)_phi Pair",
+         rot3["modes"][0]["dom_n"] == 1 and rot3["modes"][1]["dom_n"] == 1
+         and rot3["modes"][0]["lam_re"] < -1e-2 and rot3["modes"][1]["lam_re"] < -1e-2
+         and rot3["modes"][0]["v3_frac"] > 0.75 and rot3["modes"][0]["trace_L2_rel"] < 1e-13,
+         f"nt=8 ({rot3['n_tets']} tets): neg n=1 pair ({rot3['modes'][0]['lam_re']:+.4f}/{rot3['modes'][1]['lam_re']:+.4f}), V3+={rot3['modes'][0]['v3_frac']:.4f}, tr={rot3['modes'][0]['trace_L2_rel']:.1e}")
+
+    # Figures exist (both dark + print for Fig 1, Fig 2, and Fig 3!)
     f_list = [
         "fig1_kerr_1loop_overview.png",
         "fig1_kerr_1loop_overview_print.png",
         "fig2_k3_deep_subleading_and_rotational.png",
         "fig2_k3_deep_subleading_and_rotational_print.png",
+        "fig3_k5_simplicial_bridge.png",
+        "fig3_k5_simplicial_bridge_print.png",
     ]
     all_figs = all((FIGS / f).exists() for f in f_list)
-    gate("Publication Figures (Fig 1 & Fig 2 Dark+Print)",
+    gate("Publication Figures (Fig 1, 2 & 3 Dark+Print)",
          all_figs,
-         f"{sum((FIGS / f).exists() for f in f_list)}/4 figure files present")
+         f"{sum((FIGS / f).exists() for f in f_list)}/6 figure files present")
 
     n_pass = sum(1 for _, c, _ in checks if c)
     print(f"\nSUMMARY: {n_pass}/{len(checks)} NON-CIRCULAR AUDIT GATES PASSED!")
