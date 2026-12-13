@@ -10,10 +10,10 @@ Panels:
       vs. Gapped 2-Vector Ghost (> +2.04/L^2) + Combinatorial Scalar L_0 Negative Control (n=0)
   (b) Full-Spacetime 4D Kerr-AdS4 Curved P2 Convergence (r_+/L=0.50, T_H=0.001):
       2D Nested M1->M2->M3 (to 0.0056%!) & Unreduced 3D Tetrahedral C1->C2->C3 (to 1.73%!)
-  (c) Multi-Temperature Linear-T_H Scaling on Simplicial M3 vs. Exact Paper I Theorem 1
+  (c) Multi-Temperature Linear-T_H Scaling on Simplicial M3 vs. Exact Theorem 1
       (b_n = 4.5*pi*n matched to 0.024%--0.127%; ratios lam_3/lam_2 = 1.5006, lam_4/lam_2 = 2.0021)
   (d) Unreduced 3D (X,Y,theta) Tetrahedral Kerr-AdS4 Spectrum (C3: 2,496 tets, 32,841 DOFs,
-      Zero tau-Fourier Ansatz, Zero Bolt BCs) + Unreduced 3D 4-Vector Ghost Exclusion (>= +6.05/L^2)
+      Zero tau-Fourier Ansatz, Zero Bolt BCs) + Unreduced 3D 4-Vector Ghost Exclusion (>= +6.085/L^2)
       & 3D Combinatorial Scalar Negative Control
 """
 import json
@@ -84,14 +84,14 @@ def render_fig3(dark=True):
     fig.subplots_adjust(left=0.068, right=0.955, top=0.892, bottom=0.068, wspace=0.25, hspace=0.31)
 
     fig.suptitle(
-        "Exp. K5: Curved $P_2$ Simplicial Lichnerowicz Bridge to 4D Kerr–AdS$_4$ Schwarzian Modes",
-        fontsize=13.8, fontweight="bold", color=fg, y=0.972
+        "Exp. K5: Curved-Metric $P_2$ Simplicial FEM Verification of 4D Kerr–AdS$_4$ Schwarzian Modes",
+        fontsize=13.5, fontweight="bold", color=fg, y=0.972
     )
     fig.text(
         0.5, 0.939,
-        "Unstructured 2D AdS$_2$ Cutoff Collapse & Scalar Control (a)  ·  2D & Unreduced 3D Mesh Convergence (b)  ·  "
-        "$T_H \\to 0$ Slope Theorem (c)  ·  Unreduced 3D Spectrum & Ghost Gap (d)",
-        ha="center", fontsize=9.0, color=muted
+        "Unstructured 2D AdS$_2$ Cutoff Collapse & Scalar Control (a)  ·  2D & Unreduced 3D Convergence incl. $n_\\tau=3$ (b)  ·  "
+        "$T_H \\to 0$ Slope Theorem (c)  ·  Unreduced 3D Spectrum, Metric-Scalar Control & Exact Bochner Ghost Gap (d)",
+        ha="center", fontsize=8.6, color=muted
     )
 
     for ax in axes.flat:
@@ -114,8 +114,9 @@ def render_fig3(dark=True):
     gh_arr = np.array([r["min_ghost"] for r in cut])
 
     ax.loglog(eps_arr, gh_arr, "-D", color=c_red, lw=2.2, ms=6.2,
-              label="2-Vector Ghost $\\min\\lambda_{\\mathrm{gh}}$ (gapped $> 2.04/L^2$)")
-    ax.axhline(1.25, color=c_red, lw=1.0, ls=":", alpha=0.65, label="AdS$_2$ Vector Continuum Edge ($+5/4L^2$)")
+              label="2-Vector Ghost $\\min\\lambda_{\\mathrm{gh}}$ ($2.20 \\to 2.044/L^2$)")
+    ax.axhline(2.25, color=c_red, lw=1.0, ls=":", alpha=0.75, label="AdS$_2$ Vector Continuum Edge ($+9/4L^2 = +2.25$)")
+    ax.axhline(2.00, color=c_silv, lw=1.0, ls="--", alpha=0.80, label="Exact Bochner Floor ($\\Delta_H + 2/L^2 \\geq +2.00$)")
     ax.loglog(eps_arr, l2_arr, "-o", color=c_cyan, lw=2.2, ms=6.0, label="Simplicial $n=2$ pair ($p_{\\mathrm{obs}}=3.82$, $r=0.999999$)")
     ax.loglog(eps_arr, l3_arr, "-s", color=c_em, lw=2.0, ms=5.5, label="Simplicial $n=3$ pair ($p_{\\mathrm{obs}}=3.74$)")
     ax.loglog(eps_arr, l4_arr, "-^", color=c_vio, lw=2.0, ms=5.8, label="Simplicial $n=4$ pair ($p_{\\mathrm{obs}}=3.77$)")
@@ -124,10 +125,10 @@ def render_fig3(dark=True):
     ax.set_title("(a) Unstructured 2D AdS$_2$ ($P_2$ Disk, Zero Fourier Ansatz)", fontweight="bold", pad=8)
     ax.set_xlabel("IR Boundary Cutoff $\\epsilon = 1 - R_{\\max}$   ($R_{\\max} = 0.90 \\to 0.95 \\to 0.98$)")
     ax.set_ylabel("Simplicial Eigenvalue $\\lambda L^2$  (log scale)")
-    ax.set_ylim(2.5e-4, 11.0)
-    ax.legend(loc="lower left", frameon=True, facecolor=bg, edgecolor=spine_c, framealpha=0.92, fontsize=7.2)
+    ax.set_ylim(2.5e-4, 14.0)
+    ax.legend(loc="lower left", frameon=True, facecolor=bg, edgecolor=spine_c, framealpha=0.92, fontsize=6.9)
 
-    # Clean inset in open upper-middle cavity between vector ghost (>1.25) and n=4 curve (<0.06 at right)
+    # Clean inset in open upper-middle cavity between vector ghost (>2.00) and n=4 curve (<0.06 at right)
     ax_in = ax.inset_axes([0.55, 0.49, 0.41, 0.27])
     ax_in.set_facecolor(bg)
     for sp in ax_in.spines.values():
@@ -162,26 +163,30 @@ def render_fig3(dark=True):
         ax.loglog(h_2d, errs, f"-{mk}", color=col, lw=2.2, ms=6.2, label=lbl)
 
     # Unreduced 3D tetrahedral meshes C1 (nr=4) -> C2 (nr=7) -> C3 (nr=10): effective h_r = 4 / nr
+    # Transparently include ALL three modes n_tau = 2, 3, 4 (including C3 n_tau = 3 polar overshoot!)
     m3d = k5c["meshes"]
     h_3d = np.array([4.0 / r["n_rings"] for r in m3d])
     e3d_n2 = np.array([100.0 * r["modes"][0]["rel_err_vs_cheb"] for r in m3d])
-    e3d_n4 = np.array([100.0 * r["modes"][4]["rel_err_vs_cheb"] for r in m3d])
-    ax.loglog(h_3d, e3d_n2, "--D", color=c_mag, lw=2.0, ms=6.0,
+    e3d_n3 = np.array([100.0 * max(r["modes"][2]["rel_err_vs_cheb"], r["modes"][3]["rel_err_vs_cheb"]) for r in m3d])
+    e3d_n4 = np.array([100.0 * max(r["modes"][4]["rel_err_vs_cheb"], r["modes"][5]["rel_err_vs_cheb"]) for r in m3d])
+    ax.loglog(h_3d, e3d_n2, "--D", color=c_mag, lw=2.0, ms=5.8,
               label="Unreduced 3D Tet $n_\\tau=2$ ($C_3$: $1.73\\%$)")
-    ax.loglog(h_3d, e3d_n4, ":P", color=c_red, lw=1.8, ms=6.0,
-              label="Unreduced 3D Tet $n_\\tau=4$ ($C_3$: $6.07\\%$)")
+    ax.loglog(h_3d, e3d_n3, "-.v", color=c_silv, lw=1.7, ms=5.6,
+              label="Unreduced 3D Tet $n_\\tau=3$ ($C_3$ max: $4.66\\%$, $N_\\theta\\!=\\!2$)")
+    ax.loglog(h_3d, e3d_n4, ":P", color=c_red, lw=1.8, ms=5.8,
+              label="Unreduced 3D Tet $n_\\tau=4$ ($C_3$ max: $7.55\\%$)")
 
     # Reference O(h^3.4) slope guide
     h_ref = np.array([0.28, 0.85])
-    ax.loglog(h_ref, 0.8 * (h_ref / 0.85)**3.4, color=c_silv, lw=1.1, ls="-.", alpha=0.65,
+    ax.loglog(h_ref, 0.8 * (h_ref / 0.85)**3.4, color=c_silv, lw=1.0, ls=":", alpha=0.55,
               label="Reference $O(h^{3.4})$ ($p_{\\mathrm{obs}} = 2.68$–$3.47$)")
 
     ax.invert_xaxis()
-    ax.set_title("(b) 4D Kerr–AdS$_4$ Convergence vs. Paper I Chebyshev ($T_H=0.001$)", fontweight="bold", pad=8)
+    ax.set_title("(b) 4D Kerr–AdS$_4$ Convergence vs. Exp. K3 Chebyshev ($T_H=0.001$)", fontweight="bold", pad=8)
     ax.set_xlabel("Relative Simplicial Mesh Size $h / h_{\\mathrm{coarse}}$   (log scale, refining $\\longrightarrow$)")
     ax.set_ylabel("Relative Eigenvalue Error vs. Chebyshev (%)")
-    ax.set_ylim(2.5e-3, 2.5e2)
-    ax.legend(loc="lower left", frameon=True, facecolor=bg, edgecolor=spine_c, framealpha=0.92, fontsize=7.1)
+    ax.set_ylim(2.5e-3, 3.0e2)
+    ax.legend(loc="lower left", frameon=True, facecolor=bg, edgecolor=spine_c, framealpha=0.92, fontsize=6.7)
 
     # =========================================================================
     # PANEL (c): Multi-Temperature Linear-T_H Scaling on Simplicial M3 vs Theorem 1
@@ -210,7 +215,7 @@ def render_fig3(dark=True):
         ax.axhline(b_ex, color=col, lw=0.9, ls=":", alpha=0.55)
 
     # Dummy legend handle for Theorem 1 stars
-    ax.scatter([], [], color=c_mag, marker="*", s=110, label="Paper I Theorem 1 Exact $b_n = 4.5\\pi n$")
+    ax.scatter([], [], color=c_mag, marker="*", s=110, label="Theorem 1 Exact $b_n = 4.5\\pi n$")
 
     r32_0 = k5b["gate_G2B_TH_sweep"]["ratio_3_2_extrap"]
     r42_0 = k5b["gate_G2B_TH_sweep"]["ratio_4_2_extrap"]
@@ -260,30 +265,35 @@ def render_fig3(dark=True):
     ax.semilogy(x_jit, l_vals, "o", color=c_cyan, ms=6.8, zorder=6, markeredgecolor=bg, markeredgewidth=0.7,
                 label="Unreduced 3D $C_3$ Spin-2 Pairs ($2{,}496$ tets, $\\mathrm{Im}\\,\\lambda \\sim 10^{-18}$)")
 
-    # Overlay Paper I exact Chebyshev targets for n = 2, 3, 4
+    # Overlay Exp. K3 exact Chebyshev targets for n = 2, 3, 4
     ax.scatter([2, 3, 4], [cheb_ref["2"], cheb_ref["3"], cheb_ref["4"]],
                color=c_mag, marker="*", s=145, zorder=8, edgecolors=bg, lw=0.6,
-               label="Paper I Chebyshev Exact ($n_\\tau = 2, 3, 4$)")
+               label="Exp. K3 Chebyshev Exact ($n_\\tau = 2, 3, 4$)")
 
-    # Overlay 3D combinatorial scalar negative control modes on C1 (dom_n = 0, 1, 2!)
+    # Overlay 2D metric-weighted scalar FEM negative control (n = 0, 1, 2) + 3D combinatorial L_0 control
+    sc_m = k5b["gate_G3C_metric_scalar_control"]["sectors"]
+    ax.scatter([0, 1, 2], [sc_m["0"]["lowest_eval"], sc_m["1"]["lowest_eval"], sc_m["2"]["lowest_eval"]],
+               color=c_em, marker="s", s=54, zorder=7, edgecolors=bg, lw=0.6,
+               label="Metric-Weighted Scalar FEM ($n_\\tau=0$ lowest: $+2.54/L^2$)")
     sc_n = np.array([r["dom_n"] for r in ctrl_3d[:5]], dtype=float)
     sc_l = np.array([r["lambda"] for r in ctrl_3d[:5]], dtype=float)
-    ax.scatter(sc_n, sc_l, color=c_vio, marker="X", s=64, zorder=7, edgecolors=bg, lw=0.6,
-               label="3D Scalar $L_0 = D - A$ Control ($n=0$ ground state!)")
+    ax.scatter(sc_n, sc_l, color=c_vio, marker="X", s=60, zorder=7, edgecolors=bg, lw=0.6,
+               label="3D Scalar $L_0 = D - A$ Control ($n=0$ ground state)")
 
-    # Overlay Unreduced 3D 4-Vector Ghost Exclusion Floor (across ALL n_tau!)
-    ax.axhline(5.25, color=c_red, lw=1.2, ls=":", alpha=0.85, label="AdS$_4$ Vector Continuum Edge ($+21/4L^2 = +5.25$)")
+    # Overlay Exact AdS4 Vector Continuum Edge (+6.25), Bochner Floor (+6.00) & w_pow=2 3D Ghost Floor
+    ax.axhline(6.25, color=c_red, lw=1.1, ls=":", alpha=0.80, label="AdS$_4$ Vector Continuum Edge ($+25/4L^2 = +6.25$)")
+    ax.axhline(6.00, color=c_silv, lw=1.1, ls="-.", alpha=0.80, label="Exact Bochner Floor ($\\Delta_H + 6/L^2 \\geq +6.00$)")
     ax.axhline(gh_3d_min, color=c_red, lw=2.0, ls="--", alpha=0.95,
-               label=f"Unreduced 3D 4-Vector Ghost Floor ($\\geq +{gh_3d_min:.2f}/L^2$)")
-    ax.axhspan(gh_3d_min, 14.0, color=c_red, alpha=0.10, zorder=1)
+               label=f"3D $w_2$ 4-Vector Ghost Floor ($\\geq +{gh_3d_min:.2f}/L^2$)")
+    ax.axhspan(gh_3d_min, 16.0, color=c_red, alpha=0.10, zorder=1)
 
-    ax.set_title("(d) Unreduced 3D Tetrahedral Kerr–AdS$_4$ (Zero $\\tau$-Ansatz & Ghost Gap)", fontweight="bold", pad=8)
+    ax.set_title("(d) Unreduced 3D Kerr–AdS$_4$ Spectrum, Scalar Controls & Ghost Gap", fontweight="bold", pad=8)
     ax.set_xlabel("Spontaneous Carter-Frame Euclidean-Time Harmonic $n_\\tau$")
     ax.set_ylabel("Eigenvalue $\\lambda L^2$   (log scale)")
     ax.set_xticks([0, 1, 2, 3, 4, 5, 6])
     ax.set_xlim(-0.55, 6.55)
-    ax.set_ylim(0.015, 13.5)
-    ax.legend(loc="center right", bbox_to_anchor=(0.985, 0.44), frameon=True, facecolor=bg, edgecolor=spine_c, framealpha=0.92, fontsize=6.9)
+    ax.set_ylim(0.015, 16.0)
+    ax.legend(loc="center right", bbox_to_anchor=(0.985, 0.56), frameon=True, facecolor=bg, edgecolor=spine_c, framealpha=0.94, fontsize=6.4)
 
     FIG_DIR.mkdir(exist_ok=True); PAPER_DIR.mkdir(exist_ok=True)
     out_path = FIG_DIR / out_name

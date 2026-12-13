@@ -8,7 +8,7 @@ Exp. K5 (Gate G1 — Exact Symbolic & 3D Bolt-Regular Stokes Foundation):
        - Exact coordinate identity (1 - r^2)^4 == (1 + z_rad/2)^{-4} under r^2 = z_rad/(2 + z_rad)
   2. Exact 4D rotating Kerr-AdS4 (r_+/L = 0.50, T_H = 0.001) SO(2) bolt-desingularized
      3D Cartesian tetrad {E_0, E_1, E_2, E_3} regularity check (canceling the 1/y bolt
-     singularity in om_tilde) AND exact 3D complex-bilinear Stokes equivalence vs. Paper I's
+     singularity in om_tilde) AND exact 3D complex-bilinear Stokes equivalence vs. Exp. K3's
      strong-form Carter-tetrad lichnerowicz_10x10_coeffs (< 1e-12).
 """
 import math

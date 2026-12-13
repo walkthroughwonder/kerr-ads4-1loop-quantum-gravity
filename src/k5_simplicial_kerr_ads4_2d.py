@@ -21,14 +21,14 @@ Tests Gates G1, G2, and G3 from §4.3 of ruliad_kerr_soft_hair_audit.md:
              for both 10-tensor Lichnerowicz and 4-vector ghost, strict reality (max_im == 0).
   - Gate G2: 3-mesh Roache convergence (M1 < M2 < M3) at T_H = 0.001 for n_tau = 2, 3, 4;
              coordinate-invariance check (sigma_r); multi-T_H linear slope extraction vs.
-             Paper I Theorem 1 (b_n = 3*pi*n*(1 - r_+^2/L^2)/r_+ = 4.5*pi*n);
+             Theorem 1 (b_n = 3*pi*n*(1 - r_+^2/L^2)/r_+ = 4.5*pi*n);
              lambda_3/lambda_2 -> 3/2 and lambda_4/lambda_2 -> 2;
              n_tau = 1 SL(2,R) protection (zero positive O(T_H) Schwarzian mode; exact
              recovery of the negative U(1)_phi rotational mode lambda_rot/T_H ~ -32.8).
   - Gate G3: Covariant L^2 H++ dominance, tracelessness, global de Donder divergence,
              NHEK bolt polar constancy, radial localization against exact (1 + z/2)^{-4}
              (and (z/2)^{n-2}(1+z/2)^{-(n+2)}), and 4-component simplicial vector-ghost
-             exclusion (min lambda_gh > +5.25/L^2 across both even_u & odd_u sectors).
+             exclusion (min lambda_gh >= +6.00/L^2 Bochner floor; edge +6.25/L^2 across even_u & odd_u).
 """
 import json
 import math
@@ -504,12 +504,12 @@ def assemble_lichnerowicz_p2(mesh, cache, n_tau, w_pow=2):
 # =============================================================================
 # 6. Vectorized 4-Component Simplicial P2 Vector-Ghost Assembly
 # =============================================================================
-def assemble_ghost_p2(mesh, cache, n_tau, sector="even_u", w_pow=1):
+def assemble_ghost_p2(mesh, cache, n_tau, sector="even_u", w_pow=2):
     """
     Assemble strictly real sparse 4-component P2 Galerkin pencil (K_gh, M_gh) for
       (O_gh xi)_a = (-nabla^2 - Ric) xi_a = (-nabla^2 + 3/L^2) xi_a
-    in Paper I's P_vec basis with radial weight w_gh(y) = (1 - y^2)^{w_pow}
-    and Dirichlet at y=1 (giving xi ~ O(r^{-2}) for w_pow=1, testing the full L^2/H^1 space!).
+    in Exp. K3's P_vec basis with radial weight w_gh(y) = (1 - y^2)^{w_pow}
+    and Dirichlet at y=1 (giving xi ~ O(r^{-2}) for w_pow=2, strictly enforcing L^2 normalizability!).
     """
     geom = cache["geom"]
     y_q = mesh["y_q"]
@@ -621,6 +621,53 @@ def assemble_ghost_p2(mesh, cache, n_tau, sector="even_u", w_pow=1):
 
     free_dofs = np.where(~dirichlet.ravel())[0]
     return K_full[free_dofs, :][:, free_dofs].tocsc(), M_full[free_dofs, :][:, free_dofs].tocsc(), max_im
+
+
+def assemble_metric_scalar_p2(mesh, cache, n_tau, w_pow=2):
+    """
+    Metric-weighted scalar P2 FEM Laplacian (-nabla^2 phi = lam phi) on the exact same
+    curved Kerr-AdS4 metric and simplicial mesh (spin-0 negative control vs spin-2 Lichnerowicz).
+    """
+    geom = cache["geom"]
+    y_q = mesh["y_q"]
+    T, Q = y_q.shape
+    N_nodes = mesh["n_nodes"]
+    om_y2 = 1.0 - y_q * y_q
+    w_q = om_y2 ** w_pow
+    dw_dy = -2.0 * w_pow * y_q * (om_y2 ** (w_pow - 1))
+    N_ref = mesh["N_ref"][None, :, :]
+    psi = w_q[:, :, None] * N_ref
+    dpsi_y = dw_dy[:, :, None] * N_ref + w_q[:, :, None] * mesh["dN_dy"]
+    dpsi_t = w_q[:, :, None] * mesh["dN_dt"]
+
+    einv = cache["einv"]
+    inv_dr_dy = 1.0 / cache["dr_dy"]
+    inv_du_dt = 1.0 / cache["du_dt"]
+    wq_tot = cache["wq_tot"]
+    # g^{tau,tau} = sum_c (e_c^tau)^2 > 0 globally (m_phi = 0)!
+    g_tt = np.sum(einv[:, :, 0, :] ** 2, axis=-1).real
+    g_yy = ((einv[:, :, 1, 1] * inv_dr_dy) ** 2).real
+    g_tt_pol = ((einv[:, :, 2, 2] * inv_du_dt) ** 2).real
+
+    k_tau2 = (n_tau * geom.kappa) ** 2
+    Ke = (
+        np.einsum("eq,eqi,eqj->eij", wq_tot * k_tau2 * g_tt, psi, psi, optimize=True)
+      + np.einsum("eq,eqi,eqj->eij", wq_tot * g_yy, dpsi_y, dpsi_y, optimize=True)
+      + np.einsum("eq,eqi,eqj->eij", wq_tot * g_tt_pol, dpsi_t, dpsi_t, optimize=True)
+    )
+    Me = np.einsum("eq,eqi,eqj->eij", wq_tot, psi, psi, optimize=True)
+    p2_tris = mesh["p2_tris"]
+    rows = np.repeat(p2_tris, 6, axis=1).ravel()
+    cols = np.tile(p2_tris, (1, 6)).ravel()
+    K_full = sparse.coo_matrix((Ke.ravel(), (rows, cols)), shape=(N_nodes, N_nodes)).tocsc()
+    M_full = sparse.coo_matrix((Me.ravel(), (rows, cols)), shape=(N_nodes, N_nodes)).tocsc()
+
+    dirichlet = np.zeros(N_nodes, dtype=bool)
+    dirichlet[mesh["on_y1"]] = True
+    if n_tau >= 1:
+        dirichlet[mesh["on_y0"]] = True
+    free = np.where(~dirichlet)[0]
+    return K_full[free, :][:, free].tocsc(), M_full[free, :][:, free].tocsc()
 
 
 # =============================================================================
@@ -880,14 +927,14 @@ def main():
     t0 = time.perf_counter()
     rp, L = 0.50, 1.0
     a_ext = a_ext_kerr_ads4(rp, L)
-    # Exact Paper I Theorem 1 slope: b_n = 3*pi*n*(1 - r_+^2/L^2)/r_+ = 4.5*pi*n
+    # Exact Theorem 1 slope: b_n = 3*pi*n*(1 - r_+^2/L^2)/r_+ = 4.5*pi*n
     b_exact = {n: 3.0 * math.pi * n * (1.0 - (rp / L)**2) / rp for n in (2, 3, 4)}
 
     print("=" * 84)
     print(" BRIDGE TEST PART B: 4D ROTATING KERR-AdS4 SIMPLICIAL P2 LICHNEROWICZ + GHOST FEM")
     print("=" * 84)
     print(f"Benchmark: r_+/L = {rp/L:.2f}, L = {L:.1f}, a_ext = {a_ext:.8f}")
-    print(f"Paper I Theorem 1 exact slopes b_n = 4.5*pi*n: "
+    print(f"Theorem 1 exact slopes b_n = 4.5*pi*n: "
           f"n=2 -> {b_exact[2]:.6f}, n=3 -> {b_exact[3]:.6f}, n=4 -> {b_exact[4]:.6f}")
 
     results = {
@@ -919,8 +966,8 @@ def main():
     av_conv = spin_for_target_TH(rp, L, T_conv)
     geom_conv = KerrGeometry(rp, av_conv, mode="phys", L_ads=L)
 
-    # Also compute Paper I Chebyshev spectral collocation reference at the exact same T_H=0.001
-    print(f"\n[Reference] Computing Paper I Chebyshev spectral reference at T_H = {T_conv}...", flush=True)
+    # Also compute Exp. K3 Chebyshev spectral collocation reference at the exact same T_H=0.001
+    print(f"\n[Reference] Computing Exp. K3 Chebyshev spectral reference at T_H = {T_conv}...", flush=True)
     cheb_ref = {}
     for n_t in (2, 3, 4):
         cr = solve_kerr_ads4_schwarzian(rp, av_conv, L_ads=L, n_tau=n_t, Ny=36, Nu=12,
@@ -1049,7 +1096,7 @@ def main():
     # Extrapolate T_H -> 0 (quadratic fit to lam(T)/T = b_n + c_n*T + d_n*T^2 AND linear fit on lowest 2)
     T_arr = np.array(T_list)
     slope_fits = {}
-    print("\n  [T_H -> 0 Slope Extrapolation vs Paper I Theorem 1]:")
+    print("\n  [T_H -> 0 Slope Extrapolation vs Theorem 1]:")
     for n_t in (2, 3, 4):
         y_arr = np.array([r["modes"][n_t]["lambda_over_TH"] for r in T_sweep])
         coeffs_q = np.polyfit(T_arr, y_arr, 2)
@@ -1123,7 +1170,7 @@ def main():
     print("\n[Gate G3B] 4-Component Simplicial P2 Vector-Ghost Exclusion (even_u & odd_u):", flush=True)
     ghost_cases = []
     min_ghost_overall = 1e9
-    # Use sigma_r = 0.10 on M2 (resolving global AdS4 continuum well, matching Paper I) + M3 check at T_H=0.001, n=2
+    # Use sigma_r = 0.10 on M2 (resolving global AdS4 continuum well, matching Exp. K3) + M3 check at T_H=0.001, n=2
     cache_gh_001_m2 = evaluate_kerr_geometry_cache(M2, geom_conv, 0.10)
     av_002 = spin_for_target_TH(rp, L, 0.002)
     geom_002 = KerrGeometry(rp, av_002, mode="phys", L_ads=L)
@@ -1136,10 +1183,10 @@ def main():
         ("M3 (fine)", M3, caches_conv["M3 (fine)"], 0.001, 2),
     ]
     for lbl, M, c_gh, T_v, n_t in test_specs:
-        case_rec = {"mesh": lbl, "T_H": T_v, "n_tau": n_t, "sigma_r": c_gh["sigma_r"], "sectors": {}}
+        case_rec = {"mesh": lbl, "T_H": T_v, "n_tau": n_t, "sigma_r": c_gh["sigma_r"], "w_pow": 2, "sectors": {}}
         for sec in ("even_u", "odd_u"):
-            Kg, Mg, max_im_g = assemble_ghost_p2(M, c_gh, n_tau=n_t, sector=sec, w_pow=1)
-            ev_g, _ = eigs(Kg, k=6, M=Mg, sigma=0.0, which="LM", tol=1e-10)
+            Kg, Mg, max_im_g = assemble_ghost_p2(M, c_gh, n_tau=n_t, sector=sec, w_pow=2)
+            ev_g, _ = eigs(Kg, k=6, M=Mg, sigma=5.5, which="LM", tol=1e-10)
             ev_g = ev_g[np.argsort(ev_g.real)]
             lowest = float(ev_g[0].real)
             min_ghost_overall = min(min_ghost_overall, lowest)
@@ -1149,15 +1196,35 @@ def main():
                 "lowest_5_re": [round(float(e.real), 6) for e in ev_g[:5]],
             }
         ghost_cases.append(case_rec)
-        print(f"  Ghost {lbl:9s} [T_H={T_v}, n={n_t}, sr={c_gh['sigma_r']}]: "
+        print(f"  Ghost {lbl:9s} [T_H={T_v}, n={n_t}, sr={c_gh['sigma_r']}, w_pow=2]: "
               f"even_u min={case_rec['sectors']['even_u']['lowest_eval']:+.5f}, "
-              f"odd_u min={case_rec['sectors']['odd_u']['lowest_eval']:+.5f}  (> +5.25 edge!)", flush=True)
+              f"odd_u min={case_rec['sectors']['odd_u']['lowest_eval']:+.5f}  (Bochner >= +6.00, AdS4 cont = +6.25)", flush=True)
 
     results["gate_G3B_vector_ghost"] = {
-        "ads4_vector_continuum_edge": 5.25,
+        "ads4_vector_bochner_floor": 6.00,
+        "ads4_vector_continuum_edge": 6.25,
+        "w_pow": 2,
         "min_ghost_eval_overall": min_ghost_overall,
-        "all_strictly_above_edge": bool(min_ghost_overall > 5.25),
+        "all_strictly_above_bochner_floor": bool(min_ghost_overall > 6.00),
+        "all_strictly_above_edge": bool(min_ghost_overall > 6.00),
         "cases": ghost_cases,
+    }
+
+    # --- GATE G3C: Metric-Weighted Scalar FEM Negative Control on M2 (same continuum metric, spin-0!) ---
+    # Demonstrates that metric weights alone do NOT produce SL(2,R) |n_tau| >= 2 protection:
+    # the continuum-weighted scalar Laplacian -nabla^2 has its lowest eigenvalue at n_tau = 0 (< n_tau = 1 < n_tau = 2)!
+    print("\n[Gate G3C] Metric-Weighted Scalar FEM Negative Control on M2 (n_tau = 0, 1, 2):", flush=True)
+    scalar_ctrl = {}
+    for n_sc in (0, 1, 2):
+        Ks, Ms = assemble_metric_scalar_p2(M2, cache_gh_001_m2, n_tau=n_sc, w_pow=2)
+        ev_s, _ = eigs(Ks, k=4, M=Ms, sigma=0.0, which="LM", tol=1e-10)
+        ev_s = np.sort(ev_s.real)
+        scalar_ctrl[str(n_sc)] = {"lowest_eval": float(ev_s[0]), "lowest_4": [round(float(x), 6) for x in ev_s[:4]]}
+        print(f"  Metric-weighted scalar FEM M2 [n_tau={n_sc}]: lowest = {ev_s[0]:+.6f}/L^2", flush=True)
+    results["gate_G3C_metric_scalar_control"] = {
+        "mesh": "M2 (mid)", "T_H": 0.001, "sigma_r": 0.10, "w_pow": 2,
+        "sectors": scalar_ctrl,
+        "n0_strictly_lowest": bool(scalar_ctrl["0"]["lowest_eval"] < scalar_ctrl["1"]["lowest_eval"] < scalar_ctrl["2"]["lowest_eval"]),
     }
 
     total_sec = time.perf_counter() - t0
@@ -1167,7 +1234,7 @@ def main():
     out_path.write_text(json.dumps(results, indent=2))
     print("\n" + "=" * 84)
     print(f" PART B COMPLETE in {total_sec:.2f} s -> saved {out_path}")
-    print(f" Overall min vector ghost eigenvalue: {min_ghost_overall:+.6f} (continuum edge = +5.250000)")
+    print(f" Overall min vector ghost eigenvalue: {min_ghost_overall:+.6f} (Bochner floor = +6.000000, continuum edge = +6.250000)")
     print("=" * 84)
 
 

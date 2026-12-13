@@ -1,23 +1,47 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# One-command non-circular reproducibility script for:
-# "Non-Perturbative 1-Loop Quantum Gravity on Rotating 4D Kerr and Kerr-AdS4 Black Holes"
+# One-command non-circular reproducibility script (v1.2.0) for:
+# "Non-Perturbative One-Loop Quantum Gravity on Rotating 4D Kerr and Kerr-AdS4 Black Holes"
 #
 # Usage:
-#   bash reproduce_all.sh --verify-fast   # ~10 s: compiles C++20 (-Wall -Wextra -Wpedantic),
-#                                         # runs all symbolic proofs, Carter/tetrad self-audits,
-#                                         # K4 live, K1 re-analysis, 24-gate verifier & SHA-256 check
-#   bash reproduce_all.sh --full          # Full end-to-end recomputation of K1..K4 + K3-Deep/EP + figures
+#   bash reproduce_all.sh --verify-fast   # ~70 s: compiles C++20 (-Wall -Wextra -Wpedantic),
+#                                         # runs all symbolic proofs (00..03, K5 Stokes, K6 Krein-MAE,
+#                                         # K7 2x2 Krein/thimble + live 5,022-DOF FEM Hessian),
+#                                         # Carter/ComplexDual audits, K1 re-analysis, K4 live Dirac,
+#                                         # 40-gate verifier & SHA-256 manifest check
+#   bash reproduce_all.sh --full          # End-to-end recomputation of K1..K5, K6 13-radius MAE,
+#                                         # K7 6-pt 5,022-DOF FEM Hessian & Figs 1..4 (preserving archived
+#                                         # heavy multi-hour K6 52x14 PDE & K7 monodromy/homotopy sweeps)
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PY="${PYTHON:-python3}"
+
+# Auto-detect a Python 3 interpreter that has numpy, scipy, sympy, and matplotlib installed
+if [[ -n "${PYTHON:-}" ]]; then
+  PY="$PYTHON"
+else
+  PY=""
+  for cand in python3 "$HOME/miniconda3/bin/python3" "$HOME/anaconda3/bin/python3" /opt/homebrew/bin/python3 /usr/local/bin/python3; do
+    if command -v "$cand" >/dev/null 2>&1; then
+      if "$cand" -c "import numpy, scipy, sympy" >/dev/null 2>&1; then
+        PY="$cand"
+        break
+      fi
+    fi
+  done
+  if [[ -z "$PY" ]]; then
+    echo "ERROR: No python3 with numpy, scipy, and sympy found. Install requirements.txt or set PYTHON=/path/to/python3." >&2
+    exit 1
+  fi
+fi
+
 export OMP_NUM_THREADS=1
 export OPENBLAS_NUM_THREADS=1
 MODE="${1:---verify-fast}"
 
 echo "================================================================================"
-echo " 4D KERR & KERR-AdS4 1-LOOP QUANTUM GRAVITY — REPRODUCIBILITY HARNESS ($MODE)"
+echo " 4D KERR & KERR-AdS4 1-LOOP QUANTUM GRAVITY (v1.2.0) — HARNESS ($MODE)"
+echo " Using Python: $PY"
 echo "================================================================================"
 
 echo "[1/6] Compiling C++20 2D Rotating Kerr Heat-Kernel Engine (-Wall -Wextra -Wpedantic)..."
@@ -29,7 +53,7 @@ else
 fi
 g++ -O3 -std=c++20 -pthread -Wall -Wextra -Wpedantic "$ROOT/src/kerr_2d_scalar_hk.cpp" -o "$BIN_HK"
 
-echo "[2/6] Running exact symbolic proofs (Einstein, Kretschmann, Carter, Bolt Spin, NHEK Theorem, Grand-Canonical Sign, K5 Simplicial Stokes)..."
+echo "[2/6] Running exact symbolic proofs (Einstein, Kretschmann, AdS4/AdS2 Bochner/Ghost, Carter, Bolt Spin, Thm 1 NHEK, Grand-Canonical Sign, K5 Stokes)..."
 "$PY" "$ROOT/src/00_kerr_symbolic_ground_truth.py"
 "$PY" "$ROOT/src/01_kerr_2d_operators_sympy.py"
 "$PY" "$ROOT/src/02_nhek_schwarzian_analytic_proof.py"
@@ -41,14 +65,14 @@ echo "[3/6] Running zero-circularity 2D vs. Carter (1e-16) & Zero-FD ComplexDual
 "$PY" "$ROOT/src/kerr_tetrad_lichnerowicz.py"
 
 if [[ "$MODE" == "--full" ]]; then
-  echo "[4/6] Running FULL numerical recomputation (K1 C++20 3-mesh + K2 + K3 + K3-Deep + K4)..."
+  echo "[4/6] Running FULL numerical recomputation (K1 C++20 3-mesh + K2..K7 + Figs 1..4)..."
   cd "$ROOT/data"
-  "$ROOT/src/kerr_2d_scalar_hk" real 0.00 40  4.24 3.00 800  48 6 16 k1_r00_n40.json  1.0
-  "$ROOT/src/kerr_2d_scalar_hk" real 0.00 80  4.24 3.00 800  48 6 16 k1_r00_n80.json  1.0
-  "$ROOT/src/kerr_2d_scalar_hk" real 0.00 160 4.24 3.00 800  48 6 16 k1_r00_n160.json 1.0
-  "$ROOT/src/kerr_2d_scalar_hk" real 0.80 40  4.24 3.00 800  48 6 16 k1_r80_n40.json  1.0
-  "$ROOT/src/kerr_2d_scalar_hk" real 0.80 80  4.24 3.00 800  48 6 16 k1_r80_n80.json  1.0
-  "$ROOT/src/kerr_2d_scalar_hk" real 0.80 160 4.24 3.00 800  48 6 16 k1_r80_n160.json 1.0
+  "$ROOT/src/kerr_2d_scalar_hk" real 0.00 40  3.60 3.00 850  48 6 16 k1_r00_n40.json  1.0
+  "$ROOT/src/kerr_2d_scalar_hk" real 0.00 80  3.60 3.00 850  48 6 16 k1_r00_n80.json  1.0
+  "$ROOT/src/kerr_2d_scalar_hk" real 0.00 160 3.60 3.00 850  48 6 16 k1_r00_n160.json 1.0
+  "$ROOT/src/kerr_2d_scalar_hk" real 0.80 40  3.20 3.00 850  48 6 16 k1_r80_n40.json  1.0
+  "$ROOT/src/kerr_2d_scalar_hk" real 0.80 80  3.20 3.00 850  48 6 16 k1_r80_n80.json  1.0
+  "$ROOT/src/kerr_2d_scalar_hk" real 0.80 160 3.20 3.00 850  48 6 16 k1_r80_n160.json 1.0
   "$ROOT/src/kerr_2d_scalar_hk" phys 0.60 40  2.36 1.48 1400 128 6 16 k1_p60_q128_n40.json  0.50
   "$ROOT/src/kerr_2d_scalar_hk" phys 0.60 80  2.36 1.48 1400 128 6 16 k1_p60_q128_n80.json  0.50
   "$ROOT/src/kerr_2d_scalar_hk" phys 0.60 160 2.36 1.48 1400 128 6 16 k1_p60_q128_n160.json 0.50
@@ -66,16 +90,21 @@ if [[ "$MODE" == "--full" ]]; then
   "$PY" "$ROOT/src/k5_simplicial_kerr_ads4_2d.py"
   "$PY" "$ROOT/src/k5_simplicial_kerr_ads4_3d.py"
   "$PY" "$ROOT/src/k5_simplicial_kerr_ads4_3d_ghost.py"
+  "$PY" "$ROOT/src/k6_rotational_krein_mae_theorem.py"
+  "$PY" "$ROOT/src/k7_ep_jordan_monodromy_hessian.py"
   "$PY" "$ROOT/src/render_fig1_overview.py"
   "$PY" "$ROOT/src/render_fig2_k3_deep.py"
   "$PY" "$ROOT/src/render_fig3_k5_simplicial_bridge.py"
+  "$PY" "$ROOT/src/render_fig4_k6_k7_krein_ep.py"
 else
-  echo "[4/6] Running read-only fast live verification (K1 bit-for-bit re-analysis + K4 live Dirac 3-grid audit)..."
+  echo "[4/6] Running read-only fast live verification (K1 re-analysis + K4 Dirac + K6 Krein-MAE + K7 5,022-DOF FEM Hessian)..."
   "$PY" "$ROOT/src/k1_analyze_2d_heat_kernel.py" --verify-only
   "$PY" "$ROOT/src/k4_kerr_dirac_spin_structure.py" --verify-only
+  "$PY" "$ROOT/src/k6_rotational_krein_mae_theorem.py" --verify-only
+  "$PY" "$ROOT/src/k7_ep_jordan_monodromy_hessian.py" --verify-only
 fi
 
-echo "[5/6] Running 32-gate non-circular verification suite..."
+echo "[5/6] Running 40-gate non-circular verification suite (K1-K7 + 8/8 figures)..."
 "$PY" "$ROOT/src/verify_all_kerr_discoveries.py"
 
 echo "[6/6] Verifying SHA-256 manifest..."

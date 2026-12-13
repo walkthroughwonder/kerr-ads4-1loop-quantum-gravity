@@ -96,7 +96,7 @@ class KerrGeometry:
       - physical spin (mode='phys'): a_c = i*a (a in [0, a_ext))
       - real-section  (mode='real'): a_c = alpha in R (strictly positive-definite Riemannian)
     """
-    def __init__(self, rp, spin, mode="phys", L_ads=None):
+    def __init__(self, rp, spin, mode="phys", L_ads=None, kappa_override=None):
         self.rp = float(rp)
         self.spin = float(spin)
         self.mode = mode
@@ -118,24 +118,32 @@ class KerrGeometry:
         self.M = (self.rp**2 + self.a_sq) * (1.0 + self.rp**2 * self.invL2) / (2.0 * self.rp)
 
         # Surface gravity kappa = Delta_r'(r_+) / (2 * (r_+^2 + a_sq))
-        # Check: in co-rotating frame phi = phit + iota_Om * tau where
-        #   iota_Om = iota_a * Xi / (r_+^2 + a_sq)  (Wait: verify exact co-rotating factor with Xi!)
-        # In Kerr-AdS4:
-        #   e^0 = sqrt(Delta_r / Sigma) * (dtau + iota_a * (1 - u^2)/Xi * dphi)
-        #   e^3 = sqrt(Delta_u / Sigma) * (((r^2 + a_sq)/Xi) * dphi - iota_a * dtau)
-        # Setting phi = phit + iota_Om * tau makes the dtau coefficient in e^3 vanish at r = r_+:
-        #   ((r_+^2 + a_sq)/Xi) * iota_Om - iota_a = 0  =>  iota_Om = iota_a * Xi / (r_+^2 + a_sq) !
-        # Then at r = r_+, A(r_+, u) = 1 + iota_a * iota_Om * (1-u^2) / Xi = 1 + (iota_a^2)*(1-u^2)/(r_+^2+a_sq)
-        #   Wait: iota_a^2 = -a_sq! So A(r_+, u) = 1 - a_sq*(1-u^2)/(r_+^2+a_sq) = (r_+^2 + a_sq*u^2)/(r_+^2+a_sq) = Sigma_H / (r_+^2+a_sq)!!
-        # Therefore e^0(r_+) = sqrt(Delta_r/Sigma_H) * (Sigma_H/(r_+^2+a_sq)) dtau = sqrt(Delta_r*Sigma_H)/(r_+^2+a_sq) dtau!
-        # And e^1 = sqrt(Sigma_H/Delta_r) dr, so proper radial distance s satisfies ds = sqrt(Sigma_H/(Delta_r'(r_+)*(r-r_+))) dr
-        # => sqrt(Delta_r*Sigma_H) = (Delta_r'(r_+)/2) * s!
-        # => e^0 ~ [Delta_r'(r_+) / (2*(r_+^2+a_sq))] * s dtau  =>  kappa = Delta_r'(r_+) / (2*(r_+^2+a_sq)) EXACTLY!
-        Dr_p = 2.0 * self.rp * (1.0 + self.rp**2 * self.invL2) + (self.rp**2 + self.a_sq) * (2.0 * self.rp * self.invL2) - 2.0 * self.M
-        self.kappa = Dr_p / (2.0 * (self.rp**2 + self.a_sq))
+        # Exact subtraction-free Taylor representation around r_+:
+        #   Delta_r(r_+ + y) = y * (c1 + c2*y + c3*y^2 + c4*y^3),
+        #   c1 = Delta_r'(r_+), c2 = 1 + (6*r_+^2 + a_sq)/L^2, c3 = 4*r_+/L^2, c4 = 1/L^2.
+        # Eliminates 16-digit float64 cancellation as T_H -> 0 and r -> r_+!
+        if kappa_override is not None:
+            self.kappa = float(kappa_override)
+            Dr_p = 2.0 * self.kappa * (self.rp**2 + self.a_sq)
+        else:
+            Dr_p = 2.0 * self.rp * (1.0 + self.rp**2 * self.invL2) + (self.rp**2 + self.a_sq) * (2.0 * self.rp * self.invL2) - 2.0 * self.M
+            self.kappa = Dr_p / (2.0 * (self.rp**2 + self.a_sq))
         self.T_H = self.kappa / (2.0 * math.pi)
-        self.beta = 2.0 * math.pi / self.kappa
+        self.beta = float("inf") if self.kappa == 0.0 else (2.0 * math.pi / self.kappa)
         self.iota_Om = self.iota_a * self.Xi / (self.rp**2 + self.a_sq)
+        self._dr_c1 = Dr_p
+        self._dr_c2 = 1.0 + (6.0 * self.rp**2 + self.a_sq) * self.invL2
+        self._dr_c3 = 4.0 * self.rp * self.invL2
+        self._dr_c4 = self.invL2
+
+    def _delta_r_and_dlog(self, r):
+        """Exact subtraction-free Delta_r(r) and d(ln Delta_r)/dr via Taylor factorization around r_+."""
+        y = r - self.rp
+        poly = self._dr_c1 + y * (self._dr_c2 + y * (self._dr_c3 + y * self._dr_c4))
+        dpoly = self._dr_c2 + y * (2.0 * self._dr_c3 + y * (3.0 * self._dr_c4))
+        Dr = y * poly
+        dlogDr = (1.0 / y) + (dpoly / poly)
+        return Dr, dlogDr
 
         # In asymptotically rotating-at-infinity coordinates vs static-at-infinity coordinates:
         # Note Omega_H (physical) = a*(1 + r_+^2/L^2)/(r_+^2 + a^2) = Omega_co + a/L^2.
@@ -154,11 +162,10 @@ class KerrGeometry:
         M = self.M
         iOm = self.iota_Om
 
-        Dr = (r*r + a_sq) * (1.0 + r*r * invL2) - 2.0 * M * r
+        Dr, dlogDr = self._delta_r_and_dlog(r)
         Du = (1.0 - u*u) * (1.0 - a_sq * invL2 * u*u)
         Sig = r*r + a_sq * u*u
 
-        dDr_dr = 2.0 * r * (1.0 + r*r * invL2) + (r*r + a_sq) * (2.0 * r * invL2) - 2.0 * M
         dDu_du = -2.0 * u * (1.0 - a_sq * invL2 * u*u) + (1.0 - u*u) * (-2.0 * a_sq * invL2 * u)
         dSig_dr = 2.0 * r
         dSig_du = 2.0 * a_sq * u
@@ -187,11 +194,11 @@ class KerrGeometry:
         dC_dr = dD_dr * iOm
 
         f0 = sqDr / sqSig
-        df0_dr = f0 * (0.5 * dDr_dr / Dr - 0.5 * dSig_dr / Sig)
+        df0_dr = f0 * (0.5 * dlogDr - 0.5 * dSig_dr / Sig)
         df0_du = f0 * (-0.5 * dSig_du / Sig)
 
         f1 = sqSig / sqDr
-        df1_dr = f1 * (0.5 * dSig_dr / Sig - 0.5 * dDr_dr / Dr)
+        df1_dr = f1 * (0.5 * dSig_dr / Sig - 0.5 * dlogDr)
         df1_du = f1 * (0.5 * dSig_du / Sig)
 
         f2 = sqSig / sqDu
@@ -255,11 +262,10 @@ class KerrGeometry:
         M = self.M
         iOm = self.iota_Om
 
-        Dr = (r * r + a_sq) * (1.0 + r * r * invL2) - 2.0 * M * r
+        Dr, dlogDr = self._delta_r_and_dlog(r)
         Du = (1.0 - u * u) * (1.0 - a_sq * invL2 * u * u)
         Sig = r * r + a_sq * u * u
 
-        dDr_dr = 2.0 * r * (1.0 + r * r * invL2) + (r * r + a_sq) * (2.0 * r * invL2) - 2.0 * M
         dDu_du = -2.0 * u * (1.0 - a_sq * invL2 * u * u) + (1.0 - u * u) * (-2.0 * a_sq * invL2 * u)
         dSig_dr = 2.0 * r
         dSig_du = 2.0 * a_sq * u
@@ -279,11 +285,11 @@ class KerrGeometry:
         dC_dr = dD_dr * iOm
 
         f0 = sqDr / sqSig
-        df0_dr = f0 * (0.5 * dDr_dr / Dr - 0.5 * dSig_dr / Sig)
+        df0_dr = f0 * (0.5 * dlogDr - 0.5 * dSig_dr / Sig)
         df0_du = f0 * (-0.5 * dSig_du / Sig)
 
         f1 = sqSig / sqDr
-        df1_dr = f1 * (0.5 * dSig_dr / Sig - 0.5 * dDr_dr / Dr)
+        df1_dr = f1 * (0.5 * dSig_dr / Sig - 0.5 * dlogDr)
         df1_du = f1 * (0.5 * dSig_du / Sig)
 
         f2 = sqSig / sqDu

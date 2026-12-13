@@ -22,7 +22,7 @@ Tests:
   1. Spontaneous emergence (in ONE unreduced 3D eigensolve!) of:
        - ZERO n_tau = 0 and ZERO n_tau = 1 positive O(T_H) modes (exact SL(2,R) protection)
        - Exact doubly-degenerate real Schwarzian pairs for n_tau = 2, 3, 4 matching
-         Paper I's 4D Kerr-AdS4 eigenvalues (0.028239, 0.042214, 0.056094) and ratios
+         Exp. K3's 4D Kerr-AdS4 eigenvalues (0.028239, 0.042214, 0.056094) and ratios
          lam_3/lam_2 -> 3/2, lam_4/lam_2 -> 2 across 3D mesh refinement C1 -> C2!
        - Independent Carter-frame azimuthal Fourier decomposition proving harmonic purity
          dom_n = 2, 3, 4, exact tracelessness, NHEK bolt polar constancy, and (1+z/2)^{-4}
@@ -702,7 +702,7 @@ def main():
     print(" (ZERO tau-Fourier ansatz, ZERO bolt BCs, ZERO continuum Schwarzian ansatz!)")
     print("=" * 86)
     print(f"Benchmark: 4D Kerr-AdS4 r_+/L={rp/L:.2f}, T_H={T_H}, a={av:.8f}")
-    print(f"Paper I Cheb reference: n=2 -> {cheb_ref[2]:.7f}, n=3 -> {cheb_ref[3]:.7f}, "
+    print(f"Exp. K3 Cheb reference: n=2 -> {cheb_ref[2]:.7f}, n=3 -> {cheb_ref[3]:.7f}, "
           f"n=4 -> {cheb_ref[4]:.7f}, rot(n=1) -> {cheb_ref['rot1']:.7f}\n")
 
     results = {"benchmark": {"rp": rp, "L": L, "T_H": T_H, "a": av, "cheb_ref": cheb_ref}, "meshes": []}

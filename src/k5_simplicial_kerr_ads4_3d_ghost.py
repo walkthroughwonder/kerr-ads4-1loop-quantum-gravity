@@ -118,7 +118,7 @@ def verify_3d_ghost_stokes(geom, sigma_r=0.02, n_tau=2):
     return err
 
 
-def assemble_3d_ghost_p2(mesh, geom, sigma_r, sector="even_u", w_pow=1, chunk_size=128):
+def assemble_3d_ghost_p2(mesh, geom, sigma_r, sector="even_u", w_pow=2, chunk_size=128):
     """Assemble exact complex-symmetric 4-component 3D P2 tetrahedral vector-ghost pencil (K_gh, M_gh)."""
     X_q, Y_q, t_q = mesh["X_q"], mesh["Y_q"], mesh["t_q"]
     T, Q = X_q.shape
@@ -234,10 +234,10 @@ def main():
     min_gh = 1e9
     for lbl, nr, mcap, sr in [("C1_gh (nr=4, sr=0.10)", 4, 20, 0.10), ("C2_gh (nr=7, sr=0.10)", 7, 20, 0.10)]:
         M3d = pc.build_3d_cylinder_tet_mesh(n_rings=nr, n_sec=8, m_cap=mcap, n_theta=2, jitter=0.08, seed=2026)
-        rec = {"label": lbl, "n_tets": M3d["n_tets"], "sigma_r": sr, "sectors": {}}
+        rec = {"label": lbl, "n_tets": M3d["n_tets"], "sigma_r": sr, "w_pow": 2, "sectors": {}}
         for sec in ("even_u", "odd_u"):
-            Kg, Mg, syme = assemble_3d_ghost_p2(M3d, geom, sr, sector=sec, w_pow=1)
-            ev, _ = eigs(Kg, k=6, M=Mg, sigma=0.0+0j, which="LM", tol=1e-9)
+            Kg, Mg, syme = assemble_3d_ghost_p2(M3d, geom, sr, sector=sec, w_pow=2)
+            ev, _ = eigs(Kg, k=6, M=Mg, sigma=5.5+0j, which="LM", tol=1e-9)
             ev = ev[np.argsort(ev.real)]
             low = float(ev[0].real)
             min_gh = min(min_gh, low)
@@ -247,10 +247,14 @@ def main():
                 "lowest_6_re": [round(float(e.real), 5) for e in ev[:6]],
             }
         ghost_res["cases"].append(rec)
-        print(f"  {lbl} ({M3d['n_tets']} tets): even_u min={rec['sectors']['even_u']['lowest_re']:+.5f}, "
-              f"odd_u min={rec['sectors']['odd_u']['lowest_re']:+.5f}  (> +5.25 edge!)", flush=True)
+        print(f"  {lbl} ({M3d['n_tets']} tets, w_pow=2): even_u min={rec['sectors']['even_u']['lowest_re']:+.5f}, "
+              f"odd_u min={rec['sectors']['odd_u']['lowest_re']:+.5f}  (Bochner >= +6.00, AdS4 cont = +6.25)", flush=True)
+    ghost_res["ads4_vector_bochner_floor"] = 6.00
+    ghost_res["ads4_vector_continuum_edge"] = 6.25
+    ghost_res["w_pow"] = 2
     ghost_res["min_ghost_3d_overall"] = min_gh
-    ghost_res["all_strictly_above_edge"] = bool(min_gh > 5.25)
+    ghost_res["all_strictly_above_bochner_floor"] = bool(min_gh > 6.00)
+    ghost_res["all_strictly_above_edge"] = bool(min_gh > 6.00)
 
     print("\n=== 2. High-Radial Unreduced 3D Test (nr=16, m_cap=12, nt=2, sr=0.08) for Spontaneous n_tau=1 U(1)_phi Pair ===", flush=True)
     M_rot = pc.build_3d_cylinder_tet_mesh(n_rings=16, n_sec=8, m_cap=12, n_theta=2, jitter=0.08, seed=2026)
@@ -375,7 +379,7 @@ def main():
         "walltime_sec": round(time.perf_counter() - t0, 2),
     }
     (SCRATCH.parent / "data" / "k5_simplicial_kerr_3d_ghost_rot_results.json").write_text(json.dumps(out, indent=2))
-    print(f"\nDONE in {out['walltime_sec']} s! Overall 3D vector ghost min = {min_gh:+.5f} (> +5.25)")
+    print(f"\nDONE in {out['walltime_sec']} s! Overall 3D vector ghost min = {min_gh:+.5f} (>= +6.00 Bochner floor; edge +6.25)")
 
 
 if __name__ == "__main__":

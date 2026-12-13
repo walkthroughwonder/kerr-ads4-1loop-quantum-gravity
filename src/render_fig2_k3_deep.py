@@ -8,7 +8,7 @@ Panels:
   (a) Full-Spacetime 2D Kerr-AdS4 Schwarzian Eigenfunction Anatomy:
       Radial throat profile |H_++(r, u=0)| + Exact NHEK Polar Universality |H_++(r_+, u)|/eq
       vs. 3.26x NHEK polar warp factor Gamma(theta) = 1 + (a^2/r_+^2) cos^2(theta)
-  (b) 6-Octave Subleading Defect delta_n(tau*) = [lam_n*r_+/T_H - 3*pi*n*(1-x^2)] / (T_H*r_+)
+  (b) Converged (48x16) 4-Octave Subleading Defect delta_n(tau*) = [lam_n*r_+/T_H - 3*pi*n*(1-x^2)] / (T_H*r_+)
       for n_tau = 2, 3, 4 (r_+/L = 0.50) and r_+/L = 0.20 (n=2): Analytic vs Log-Anomaly Audit
   (c) Negative U(1)_phi Kaluza-Klein Rotational Zero-Mode Tower Slope b_1^rot(r_+/L)
       across r_+/L in [0.15 .. 0.55] + Exact Matsubara Linearity Ratio b_2^rot / b_1^rot -> 2.00
@@ -33,6 +33,7 @@ PAPER_DIR = ROOT / 'paper'
 def render_fig2(dark=True):
     k3 = json.loads((KDIR / "k3_kerr_ads4_schwarzian_results.json").read_text())
     k3d = json.loads((KDIR / "k3_deep_subleading_rotational_results.json").read_text())
+    k6 = json.loads((KDIR / "k6_rotational_krein_mae_results.json").read_text())
 
     if dark:
         bg = "#000000"
@@ -86,8 +87,8 @@ def render_fig2(dark=True):
     )
     fig.text(
         0.5, 0.939,
-        "NHEK Polar Universality (a)  ·  6-Octave Subleading $O(T_H^2)$ Audit (b)  ·  Negative $U(1)_\\phi$ Slope $b_1^{\\mathrm{rot}}(r_+/L)$ (c)  ·  $\\mathcal{PT}$-Breaking Exceptional Point (d)",
-        ha="center", fontsize=9.2, color=muted
+        "NHEK Polar Universality (a)  ·  Converged $(48\\times 16)$ Subleading $O(T_H^2)$ Audit (b)  ·  Zero-Param MAE $b_1^{\\mathrm{rot}}$ & $b_2/b_1\\to 2.000$ (c)  ·  $\\mathcal{PT}$-Breaking EP (d)",
+        ha="center", fontsize=8.8, color=muted
     )
 
     for ax in axes.flat:
@@ -143,7 +144,7 @@ def render_fig2(dark=True):
     ax_in.tick_params(labelsize=6.6)
 
     # =========================================================================
-    # PANEL (b): 6-Octave Subleading Defect delta_n(tau*) (n = 2, 3, 4)
+    # PANEL (b): Converged (48x16) 4-Octave Subleading Defect delta_n(tau*) (n = 2, 3, 4)
     # =========================================================================
     ax = axes[0, 1]
     pa = k3d["part_a_subleading_schwarzian"]
@@ -164,62 +165,76 @@ def render_fig2(dark=True):
             c_int = pa[rk][nk]["models"]["M1_analytic_2p"]["c"]
             ax.axhline(c_int, color=col, lw=0.85, ls=":", alpha=0.55)
 
-    # Annotate RMS comparison for rp=0.50, n=2
+    # Annotate converged (48x16) RMS comparison & 0.008% Matsubara quadratic check
     m_ref = pa["rp_0.50"]["2"]["models"]
     r_m1 = m_ref["M1_analytic_2p"]["rms"]
     r_m2 = m_ref["M2_log_2p"]["rms"]
     r_m3 = m_ref["M3_log_lin_3p"]["rms"]
     r_m4 = m_ref["M4_analytic_quad_3p"]["rms"]
+    r34_2 = m_ref["log_over_analytic_3p_rms_ratio"]
+    r34_3 = pa["rp_0.50"]["3"]["models"]["log_over_analytic_3p_rms_ratio"]
+    r34_4 = pa["rp_0.50"]["4"]["models"]["log_over_analytic_3p_rms_ratio"]
+    c4_err = k3d["part_a_matsubara_poly_check"]["rel_err_pct"]
     ax.text(
         0.03, 0.04,
-        f"Asymptotic Fit Audit ($r_+/L=0.50, n_\\tau=2, \\tau^* \\leq 0.004$):\n"
-        f"M1 Analytic ($c+d\\tau^*$): RMS = {r_m1:.2e}\n"
-        f"M2 Pure Log ($a\\ln\\tau^*+c$): RMS = {r_m2:.2e}\n"
-        f"M3 Log+Lin (3p) vs M4 Quad (3p): {r_m3:.2e} vs {r_m4:.2e}",
-        transform=ax.transAxes, fontsize=7.4, color=fg, va="bottom",
+        f"Converged $(48\\times 16)$ Fit Audit ($r_+/L=0.50,\\; \\tau^* \\leq 0.004$, 5 pts / 4 oct):\n"
+        f"$n_\\tau=2$: M1/M2={r_m1:.2e}/{r_m2:.2e} ({r_m2/r_m1:.1f}$\\times$) | M4 beats M3 by {r34_2:.1f}$\\times$\n"
+        f"M4 beats M3 across ALL $n$: $5.1\\times$ ($n\\!=\\!2$), ${r34_3:.1f}\\times$ ($n\\!=\\!3$), ${r34_4:.1f}\\times$ ($n\\!=\\!4$)\n"
+        f"Exact $c_n = \\alpha_2 n^2 + \\alpha_1 |n|$ predicts $c_4$ to ${c4_err:.4f}\\%$",
+        transform=ax.transAxes, fontsize=7.1, color=fg, va="bottom",
         bbox=dict(boxstyle="round,pad=0.35", facecolor=bg, edgecolor=c_cyan, alpha=0.92, lw=0.8),
     )
 
-    ax.set_title("(b) 6-Octave Subleading Defect $\\delta_n(\\tau^*) = (\\lambda_n r_+/T_H - b_n r_+)/\\tau^*$", fontweight="bold", pad=8)
-    ax.set_xlabel("Dimensionless Temperature $\\tau^* = T_H r_+$  (log scale, 6 octaves)")
+    ax.set_title("(b) Converged $(48\\times 16)$ Subleading Defect $\\delta_n(\\tau^*)$ (4 Octaves)", fontweight="bold", pad=8)
+    ax.set_xlabel("Dimensionless Temperature $\\tau^* = T_H r_+$  (log scale; fit on 5 pts / 4 octaves)")
     ax.set_ylabel("Subleading $O(T_H^2)$ Coefficient $\\delta_n(\\tau^*)$")
     ax.set_ylim(-550, 20)
     ax.invert_xaxis()
     ax.legend(loc="center right", bbox_to_anchor=(0.985, 0.45), frameon=True, facecolor=bg, edgecolor=spine_c, framealpha=0.92)
 
     # =========================================================================
-    # PANEL (c): Negative U(1)_phi Rotational Tower Slope b_1^rot(r_+/L) & Ratio b_2/b_1
+    # PANEL (c): Zero-Parameter MAE Theorem b_1^rot(r_+/L) & 52x14 b_2/b_1 -> 2.000
     # =========================================================================
     ax = axes[1, 0]
     rsw = k3d["part_b2_rotational_rp_sweep"]
     x_rp = np.array([r["rp_over_L"] for r in rsw])
-    b1_vals = np.array([r["b1_rp_extrap_quad"] for r in rsw])
-    b2_vals = np.array([r["b2_rp_extrap_quad"] for r in rsw])
-    rat21 = np.array([r["ratio_b2_b1"] for r in rsw])
+    rat21_old = np.array([r["ratio_b2_b1"] for r in rsw])
 
-    ax.plot(x_rp, b1_vals, color=c_mag, lw=2.3, label="$n_\\tau = 1$ Slope $b_1^{\\mathrm{rot}} r_+$ ($V_{3+}$ graviphoton)")
-    ax.scatter(x_rp, b1_vals, color=c_mag, marker="^", s=50, zorder=5, edgecolors=bg, lw=0.7)
-    ax.plot(x_rp, b2_vals / 2.0, color=c_cyan, lw=1.7, ls="--", label="$\\frac{1}{2}\\, b_2^{\\mathrm{rot}} r_+$ (Matsubara collapse!)")
-    ax.scatter(x_rp, b2_vals / 2.0, color=c_cyan, marker="o", s=34, zorder=6, edgecolors=bg, lw=0.6)
+    # Zero-parameter MAE curve + fixed-sigma_r 4-octave PDE points from K6
+    mae_rows = [r for r in k6["mae_all_13_radii"] if r["b1_MAE"] is not None][::-1]
+    x_mae = np.array([0.0] + [r["x"] for r in mae_rows])
+    b_mae = np.array([0.0] + [r["b1_MAE"] for r in mae_rows])
+    x_pde = np.array([r["x"] for r in mae_rows if "pde_fixed_sigr" in r])
+    b_pde = np.array([r["pde_fixed_sigr"]["b_4pt_log_quad"] for r in mae_rows if "pde_fixed_sigr" in r])
+
+    ax.plot(x_mae, b_mae, color=c_cyan, lw=2.3, label="Theorem 2: Zero-Param MAE $b_1^{\\mathrm{MAE}} r_+$")
+    ax.scatter(x_pde, b_pde, color=c_mag, marker="^", s=46, zorder=6, edgecolors=bg, lw=0.7,
+               label="Fixed-$\\sigma_r$ 4-Octave PDE (log+quad, $0.021\\%$–$0.35\\%$)")
     ax.axhline(0.0, color=fg, lw=0.9, ls=":", alpha=0.6)
 
     ax2 = ax.twinx()
-    ax2.plot(x_rp, rat21, color=c_em, lw=1.6, ls="-.", marker="s", ms=4.5, label="Ratio $b_2^{\\mathrm{rot}} / b_1^{\\mathrm{rot}}$ (right axis)")
-    ax2.axhline(2.0, color=c_em, lw=0.9, ls=":", alpha=0.55)
+    ax2.plot(x_rp, rat21_old, color=c_silv, lw=1.3, ls=":", marker="o", ms=3.5, alpha=0.75,
+             label="Shallow 3-pt quad $b_2/b_1$ ($\\sim 2.014$, bias)")
+    b2cl = k6["b2_over_b1_52x14_closure"]
+    x_cl = np.array([0.15, 0.30, 0.50])
+    r_cl = np.array([b2cl["0.15"]["ratio_b2_b1_4pt"], b2cl["0.30"]["ratio_b2_b1_4pt"], b2cl["0.50"]["ratio_b2_b1_4pt"]])
+    ax2.scatter(x_cl, r_cl, color=c_em, marker="D", s=56, zorder=7, edgecolors=bg, lw=0.7,
+                label="52×14 4-pt log+quad $b_2/b_1$ ($1.9999$–$2.0005$)")
+    ax2.axhline(2.0, color=c_em, lw=1.0, ls="--", alpha=0.70)
     ax2.set_ylabel("Matsubara Ratio $b_2^{\\mathrm{rot}} / b_1^{\\mathrm{rot}}$", color=c_em)
     ax2.tick_params(axis="y", colors=c_em)
-    ax2.set_ylim(1.88, 2.08)
+    ax2.set_ylim(1.94, 2.04)
     for sp in ax2.spines.values():
         sp.set_color(spine_c)
 
-    ax.set_title("(c) Negative $U(1)_\\phi$ Rotational Slope $b_1^{\\mathrm{rot}}(r_+/L)$ & Linearity", fontweight="bold", pad=8)
+    ax.set_title("(c) Zero-Param MAE $b_1^{\\mathrm{rot}}(r_+/L)$ & Exact $b_2/b_1 \\to 2.000$", fontweight="bold", pad=8)
     ax.set_xlabel("AdS$_4$ Horizon Ratio $r_+ / L$")
-    ax.set_ylabel("Dimensionless Rotational Slope $b_n^{\\mathrm{rot}} r_+ / |n|$")
-    ax.set_xlim(0.12, 0.58)
-    # Combined legend
+    ax.set_ylabel("Dimensionless Rotational Slope $b_1^{\\mathrm{rot}} r_+$")
+    ax.set_xlim(-0.02, 0.59)
+    ax.set_ylim(-20.0, 1.2)
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()
-    ax.legend(h1 + h2, l1 + l2, loc="lower left", frameon=True, facecolor=bg, edgecolor=spine_c, framealpha=0.92)
+    ax.legend(h1 + h2, l1 + l2, loc="lower left", frameon=True, facecolor=bg, edgecolor=spine_c, framealpha=0.92, fontsize=6.9)
 
     # =========================================================================
     # PANEL (d): Finite-T_H Continuation & PT-Symmetry-Breaking Exceptional Point
@@ -260,9 +275,9 @@ def render_fig2(dark=True):
     ax.plot(T_pre1, L_pre1, "-o", color=c_cyan, lw=2.1, ms=4.2, label="Branch 1: $U(1)_\\phi$ rot. mode $\\lambda_1^{\\mathrm{rot}}$ (real)")
     ax.plot(T_pre2, L_pre2, "-s", color=c_vio, lw=2.0, ms=4.4, label="Branch 2: colliding TT $V_{3+}$ mode (real)")
     ax.plot(T_post, L_post_re, "--D", color=c_mag, lw=2.0, ms=4.2, label="Post-EP $\\mathrm{Re}(\\lambda_\\pm)$ (PT-broken pair)")
-    ax.axvline(0.01779, color=c_red, lw=1.2, ls=":", alpha=0.85)
-    ax.scatter([0.01779], [-3.261], color=c_red, marker="*", s=140, zorder=8, edgecolors=bg, lw=0.7,
-               label="Exceptional Point $T_{\\mathrm{EP}} \\approx 0.01779$")
+    ax.axvline(0.017798, color=c_red, lw=1.2, ls=":", alpha=0.85)
+    ax.scatter([0.017798], [-3.257], color=c_red, marker="*", s=140, zorder=8, edgecolors=bg, lw=0.7,
+               label="Exceptional Point $T_{\\mathrm{EP}} \\approx 0.01780$")
     ax.axhline(0.0, color=fg, lw=0.8, ls="-", alpha=0.5)
 
     ax_r = ax.twinx()

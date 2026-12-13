@@ -3,9 +3,9 @@
 Experiment K3-Deep — Subleading O(T_H^2, T_H^2 ln T_H) Irrelevant-Operator Anatomy
 & Complete Full-Spacetime Characterization of the Negative U(1)_phi Rotational Tower.
 
-Part A: Ultra-clean 6-octave temperature ladder tau* = T_H * r_+ in
-        {0.02, 0.01, 0.005, 0.0025, 0.00125, 0.000625, 0.0003125} on (40 x 14) grid
-        (plus (48 x 16) grid audit at lowest tau*!) for r_+/L = 0.50 and r_+/L = 0.20,
+Part A: Converged (48 x 16) 7-point temperature ladder tau* = T_H * r_+ in
+        {0.016, 0.008, 0.004, 0.002, 0.001, 0.0005, 0.00025} (5-point / 4-octave asymptotic fit
+        tau* <= 0.004, plus (54 x 18) grid audit at lowest tau*!) for r_+/L = 0.50 and r_+/L = 0.20,
         n_tau = 2, 3, 4:
         Computes exact subleading defect
           delta_n(T_H) = [lambda_n^Sch(T_H) - (3*pi*n/r_+)*(1 - r_+^2/L^2)*T_H] / T_H^2
@@ -226,8 +226,8 @@ def main():
     print(" EXP K3-DEEP: SUBLEADING O(T_H^2, T_H^2 ln T_H) ANATOMY & NEGATIVE U(1)_phi LAW")
     print("================================================================================")
 
-    # --- PART A: 6-Octave Subleading Schwarzian Defect on (40 x 14) Grid ---
-    print("\n--- PART A: 6-Octave Subleading Defect delta_n = (lam_n - lam_n^(1)) / T_H^2 ---")
+    # --- PART A: Converged (48 x 16) Subleading Schwarzian Defect (5-point / 4-octave asymptotic fit) ---
+    print("\n--- PART A: Converged (48x16) Subleading Defect delta_n = (lam_n - lam_n^(1)) / T_H^2 ---")
     tau_ladder = [0.016, 0.008, 0.004, 0.002, 0.001, 0.0005, 0.00025]
     part_a = {}
     for rp_L in [0.50, 0.20]:
@@ -242,7 +242,7 @@ def main():
                 av = spin_for_target_TH(rp_L, 1.0, T_t)
                 # Keep sigma_r gently clustered so BOTH throat AND AdS4 exterior remain 1e-7 accurate!
                 sr = max(0.005, min(0.35, 22.0 * tau_s))
-                res = solve_target_mode(rp_L, av, L_ads=1.0, n_tau=nt, Ny=38, Nu=14,
+                res = solve_target_mode(rp_L, av, L_ads=1.0, n_tau=nt, Ny=48, Nu=16,
                                         sigma_r=sr, sigma_shift=b_ex * T_t, pick="positive", k_eigs=4)
                 lam1 = b_ex * T_t
                 # Dimensionless subleading defect: (lam_n * r_+ / T_H - b_n * r_+) / (T_H * r_+) = (lam_n - lam1) / T_H^2!
@@ -256,22 +256,22 @@ def main():
                 })
                 print(f"    tau*={tau_s:8.5f} | lam*rp/T={res['lam_rp_over_TH']:12.8f} | delta_dimless={delta_dimless:+10.4f} | tr={res['trace_rel_err']:.1e} div={res['dedonder_div_rel_err']:.1e}", flush=True)
 
-            # Grid double-check at lowest tau* = 0.00025 on (46 x 16) for rp=0.50, n=2!
+            # Grid double-check at lowest tau* = 0.00025 on (54 x 18) for rp=0.50, n=2!
             grid_check = None
             if rp_L == 0.50 and nt == 2:
                 tau_lo = tau_ladder[-1]; T_lo = tau_lo / rp_L
                 av_lo = spin_for_target_TH(rp_L, 1.0, T_lo)
-                r_hi = solve_target_mode(rp_L, av_lo, L_ads=1.0, n_tau=2, Ny=46, Nu=16,
+                r_hi = solve_target_mode(rp_L, av_lo, L_ads=1.0, n_tau=2, Ny=54, Nu=18,
                                          sigma_r=max(0.005, 22.0 * tau_lo), sigma_shift=b_ex * T_lo, pick="positive", k_eigs=4)
                 d_hi = (r_hi["lam_rp_over_TH"] - b_ex * rp_L) / tau_lo
                 grid_check = {
-                    "Ny46_lam_rp_over_TH": r_hi["lam_rp_over_TH"],
-                    "Ny46_delta_dimless": d_hi,
-                    "Ny38_delta_dimless": rows[-1]["delta_dimless"],
+                    "Ny54_lam_rp_over_TH": r_hi["lam_rp_over_TH"],
+                    "Ny54_delta_dimless": d_hi,
+                    "Ny48_delta_dimless": rows[-1]["delta_dimless"],
                     "abs_diff_delta": abs(d_hi - rows[-1]["delta_dimless"]),
                     "div": r_hi["dedonder_div_rel_err"],
                 }
-                print(f"    -> (46x16) grid audit at tau*=0.00025: delta={d_hi:+.4f} vs (38x14) {rows[-1]['delta_dimless']:+.4f} (diff={grid_check['abs_diff_delta']:.3e}, div={r_hi['dedonder_div_rel_err']:.1e})")
+                print(f"    -> (54x18) grid audit at tau*=0.00025: delta={d_hi:+.4f} vs (48x16) {rows[-1]['delta_dimless']:+.4f} (diff={grid_check['abs_diff_delta']:.3e}, div={r_hi['dedonder_div_rel_err']:.1e})")
 
             # Fit M1 (analytic) vs M2/M3 (log) on the 5 lowest tau* points (strict asymptotic regime tau* <= 0.004)!
             t_fit = np.array([r["tau_star"] for r in rows[2:]])
@@ -333,15 +333,33 @@ def main():
         })
         print(f"  r_+/L={rp_L:.2f}: n=1 {[round(v,4) for v in vals1]} -> b1*r_+={b1_ext:+10.5f} (lin {b1_lin:+10.5f}) | b2/b1={ratio21:.5f} | div={max(divs1):.1e}", flush=True)
 
+    pa50 = part_a["rp_0.50"]
+    c2_m4 = pa50["2"]["models"]["M4_analytic_quad_3p"]["c"]
+    c3_m4 = pa50["3"]["models"]["M4_analytic_quad_3p"]["c"]
+    c4_m4 = pa50["4"]["models"]["M4_analytic_quad_3p"]["c"]
+    alpha_2 = c3_m4 / 3.0 - c2_m4 / 2.0
+    alpha_1 = c2_m4 / 2.0 - 2.0 * alpha_2
+    c4_pred = 16.0 * alpha_2 + 4.0 * alpha_1
+    matsubara_poly_check = {
+        "alpha_2": float(alpha_2),
+        "alpha_1": float(alpha_1),
+        "c4_pred": float(c4_pred),
+        "c4_num": float(c4_m4),
+        "rel_err_pct": float(100.0 * abs(c4_pred - c4_m4) / abs(c4_m4)),
+    }
+
     _root = pathlib.Path(__file__).resolve().parent.parent
     _ddir = (_root / 'data') if (_root / 'data').exists() else pathlib.Path(__file__).resolve().parent
     out_path = _ddir / "k3_deep_subleading_rotational_results.json"
-    out_path.write_text(json.dumps({
+    prev = json.loads(out_path.read_text()) if out_path.exists() else {}
+    prev.update({
         "elapsed_s": round(time.perf_counter() - t0, 2),
         "part_a_subleading_schwarzian": part_a,
+        "part_a_matsubara_poly_check": matsubara_poly_check,
         "part_b1_rotational_T_flow_rp0p5": rot_flow,
         "part_b2_rotational_rp_sweep": rot_sweep,
-    }, indent=2) + "\n")
+    })
+    out_path.write_text(json.dumps(prev, indent=2) + "\n")
     print(f"\nSaved -> {out_path} ({time.perf_counter() - t0:.2f} s)")
 
 

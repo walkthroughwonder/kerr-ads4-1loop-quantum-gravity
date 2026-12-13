@@ -15,8 +15,8 @@ Tests:
        - Exact doubly-degenerate (cos n*theta, sin n*theta) traceless pairs for n = 2, 3, 4
        - 3-mesh Roache convergence order p_obs across strictly nested refinements T1 < T2 < T3
        - Radial profile match to exact continuum |H_n|^2 ~ r^{2(n-2)} (1 - r^2)^4 (Pearson r > 0.9999)
-  3. Exact 2-component simplicial vector-ghost gap K_gh = -nabla^2 + 1/L^2 on the exact same
-     unstructured meshes (strictly gapped > +1.25/L^2, zero ghost contamination).
+  3. Exact 2-component simplicial vector-ghost gap K_gh = -nabla^2 + 1/L^2 = Delta_H + 2/L^2 on the exact same
+     unstructured meshes (strictly gapped >= +2.00/L^2 Bochner floor; exact continuum edge +9/(4 L^2) = +2.25/L^2).
   4. NEGATIVE CONTROL: Unweighted combinatorial scalar graph Laplacian L_0 = D - A on the
      EXACT same mesh graph -> ground state is n=0 (destroys SL(2,R) |n|>=2 protection).
 """

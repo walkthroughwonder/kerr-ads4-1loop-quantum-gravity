@@ -1,0 +1,5 @@
+# Pinned Python dependencies for non-circular reproduction (tested on Python 3.12.8, macOS/Linux)
+numpy==1.26.4
+scipy==1.15.1
+sympy==1.13.1
+matplotlib==3.10.8
