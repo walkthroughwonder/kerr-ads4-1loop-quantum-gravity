@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: "If you use this software or dataset, please cite it using the metadata below."
 type: software
 title: "Non-Perturbative One-Loop Quantum Gravity on Rotating 4D Kerr and Kerr-AdS4 Black Holes"
-version: 1.2.0
+version: 1.3.0
 doi: 10.5281/zenodo.24717015
-date-released: "2026-12-11"
+date-released: "2026-12-19"
 license: MIT
 authors:
   - family-names: "Rosero"
@@ -28,7 +28,7 @@ keywords:
   - simplicial finite elements
 abstract: >-
   Standalone first-principles 2D (r, theta) and unreduced 3D (X, Y, theta) computational
-  and analytical suite (v1.2.0) for non-perturbative one-loop quantum gravity on rotating
+  and analytical suite (v1.3.0) for non-perturbative one-loop quantum gravity on rotating
   4D Euclidean Kerr and Kerr-AdS4 spacetimes: (K1) first numerical observation of the
   sign-changing 2D polar Weyl anomaly on physical-spin complex Kerr inside the exact
   Kay-Wald velocity-of-light cavity (un-diluted cavity error -0.0206%, 144-cell Pearson
@@ -43,10 +43,16 @@ abstract: >-
   spin-structure control (1.83e11x); (K5, Appendix A) independent curved-metric P2
   simplicial FEM discretization-invariance verification on unstructured 2D AdS2, 2D Kerr-AdS4
   (0.0056%--0.0294% on M3), and unreduced 3D tetrahedral Kerr-AdS4 with zero tau-Fourier
-  ansatz plus combinatorial and metric-weighted scalar negative controls; (K6, Theorem 2)
-  exact eta-Krein rational norm N_Krein(x) = -6 x^2(1-x^2)^2/(1+6x^2-3x^4), zero-parameter
-  MAE formula matching fixed-sigma_r 4-octave PDE across all 13 radii to 0.021%--0.35%,
-  exact b_2/b_1 = 1.99990--2.00050, and flat-Kerr O(T_H^2) proof; and (K7, Theorem 3)
-  definitive non-Hermitian Jordan-block, complex-T_H monodromy (1.01e-11), Krein GPY
-  collision, Hawking-Reall / Witten KSW boundary analysis, and actual 5,022-DOF FEM M2
-  action-Hessian proof of smooth (-,+) signature and continuous one-loop phase +1 across T_EP.
+  ansatz plus combinatorial and metric-weighted scalar negative controls; (K6, Exact Theorem 2)
+  exact 0==0 SymPy closed-form rotational eigenvalue law
+  lambda_n^rot = -24*pi*|n|*x^2/(r_+*(1+3*x^4))*T_H = -(3|n|/r_+^2)(d ln r_+/d T_H)|_Om*T_H,
+  exact closed-form 10-component exterior extremal graviton zero mode H_ext(r,u;x)
+  (Dual2 residual <= 3.37e-15), 0.0043%--0.131% match across x in [0.10, 0.55] (0.0043% at
+  x=0.50, 0.0095% on 56x16 at x=0.55), b_2/b_1 = 1.99990--2.00050, and exact flat-Kerr
+  cancellation J_tot(0) === 0 (b_1 r_+/x^2 -> -24*pi); and (K7, Theorem 3) infinite
+  higher-harmonic PT-breaking Krein Exceptional Point tower
+  T_EP(r_+/L, n_tau) ~ omega_*(r_+/L)/(2*pi*n_tau) -> 0+ mapped across n_tau = 1..8 and
+  r_+/L in {0.30, 0.40, 0.50, 0.55} (all Omega_H L > 1), n_tau=1,2 Jordan-block/Petermann
+  exponents and complex-T_H monodromy (1.01e-11, 1.01e-12), Hawking-Reall / Witten KSW
+  boundary analysis, and actual 5,022/5,008/4,991-DOF FEM M2 action-Hessian proof of
+  universal smooth (-,+) signature and continuous one-loop phase +1 across n_tau = 1, 2, 3.

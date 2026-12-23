@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# One-command non-circular reproducibility script (v1.2.0) for:
+# One-command non-circular reproducibility script (v1.3.0) for:
 # "Non-Perturbative One-Loop Quantum Gravity on Rotating 4D Kerr and Kerr-AdS4 Black Holes"
 #
 # Usage:
-#   bash reproduce_all.sh --verify-fast   # ~70 s: compiles C++20 (-Wall -Wextra -Wpedantic),
-#                                         # runs all symbolic proofs (00..03, K5 Stokes, K6 Krein-MAE,
-#                                         # K7 2x2 Krein/thimble + live 5,022-DOF FEM Hessian),
-#                                         # Carter/ComplexDual audits, K1 re-analysis, K4 live Dirac,
-#                                         # 40-gate verifier & SHA-256 manifest check
-#   bash reproduce_all.sh --full          # End-to-end recomputation of K1..K5, K6 13-radius MAE,
-#                                         # K7 6-pt 5,022-DOF FEM Hessian & Figs 1..4 (preserving archived
-#                                         # heavy multi-hour K6 52x14 PDE & K7 monodromy/homotopy sweeps)
+#   bash reproduce_all.sh --verify-fast   # ~125 s: compiles C++20 (-Wall -Wextra -Wpedantic),
+#                                         # runs all symbolic proofs (00..03, K5 Stokes, K6 exact 0==0
+#                                         # Theorem 2' & Dual2 H_ext + live BVP, K7 2x2 Krein/thimble
+#                                         # + live n=1 & n=2 5,022-DOF FEM Hessian), Carter/ComplexDual
+#                                         # audits, K1 re-analysis, K4 live Dirac, 44-gate verifier
+#                                         # & SHA-256 manifest check
+#   bash reproduce_all.sh --full          # End-to-end recomputation of K1..K5, K6 full general-symbolic-a
+#                                         # Theorem 2' & 13-radius table, K7 n=1,2,3 5,022-DOF FEM Hessian
+#                                         # & Figs 1..4 (preserving archived heavy multi-hour K6 52x14/56x16
+#                                         # PDE & K7 monodromy/homotopy/higher-harmonic sweeps)
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
@@ -40,7 +42,7 @@ export OPENBLAS_NUM_THREADS=1
 MODE="${1:---verify-fast}"
 
 echo "================================================================================"
-echo " 4D KERR & KERR-AdS4 1-LOOP QUANTUM GRAVITY (v1.2.0) — HARNESS ($MODE)"
+echo " 4D KERR & KERR-AdS4 1-LOOP QUANTUM GRAVITY (v1.3.0) — HARNESS ($MODE)"
 echo " Using Python: $PY"
 echo "================================================================================"
 
@@ -97,14 +99,14 @@ if [[ "$MODE" == "--full" ]]; then
   "$PY" "$ROOT/src/render_fig3_k5_simplicial_bridge.py"
   "$PY" "$ROOT/src/render_fig4_k6_k7_krein_ep.py"
 else
-  echo "[4/6] Running read-only fast live verification (K1 re-analysis + K4 Dirac + K6 Krein-MAE + K7 5,022-DOF FEM Hessian)..."
+  echo "[4/6] Running read-only fast live verification (K1 re-analysis + K4 Dirac + K6 Exact Thm 2' & H_ext + K7 n=1,2 5,022-DOF FEM Hessian)..."
   "$PY" "$ROOT/src/k1_analyze_2d_heat_kernel.py" --verify-only
   "$PY" "$ROOT/src/k4_kerr_dirac_spin_structure.py" --verify-only
   "$PY" "$ROOT/src/k6_rotational_krein_mae_theorem.py" --verify-only
   "$PY" "$ROOT/src/k7_ep_jordan_monodromy_hessian.py" --verify-only
 fi
 
-echo "[5/6] Running 40-gate non-circular verification suite (K1-K7 + 8/8 figures)..."
+echo "[5/6] Running 44-gate non-circular verification suite (K1-K7 + 8/8 figures)..."
 "$PY" "$ROOT/src/verify_all_kerr_discoveries.py"
 
 echo "[6/6] Verifying SHA-256 manifest..."

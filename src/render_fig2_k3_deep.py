@@ -87,7 +87,7 @@ def render_fig2(dark=True):
     )
     fig.text(
         0.5, 0.939,
-        "NHEK Polar Universality (a)  ·  Converged $(48\\times 16)$ Subleading $O(T_H^2)$ Audit (b)  ·  Zero-Param MAE $b_1^{\\mathrm{rot}}$ & $b_2/b_1\\to 2.000$ (c)  ·  $\\mathcal{PT}$-Breaking EP (d)",
+        "NHEK Polar Universality (a)  ·  Converged $(48\\times 16)$ Subleading $O(T_H^2)$ Audit (b)  ·  Exact Thm. 2 $-24\\pi x^2/(1+3x^4)$ & $b_2/b_1\\to 2.000$ (c)  ·  $\\mathcal{PT}$-Breaking EP (d)",
         ha="center", fontsize=8.8, color=muted
     )
 
@@ -200,16 +200,16 @@ def render_fig2(dark=True):
     x_rp = np.array([r["rp_over_L"] for r in rsw])
     rat21_old = np.array([r["ratio_b2_b1"] for r in rsw])
 
-    # Zero-parameter MAE curve + fixed-sigma_r 4-octave PDE points from K6
+    # Exact closed-form Theorem 2' curve + fixed-sigma_r 4-octave PDE points from K6
     mae_rows = [r for r in k6["mae_all_13_radii"] if r["b1_MAE"] is not None][::-1]
-    x_mae = np.array([0.0] + [r["x"] for r in mae_rows])
-    b_mae = np.array([0.0] + [r["b1_MAE"] for r in mae_rows])
+    x_smooth = np.linspace(0.0, 1.0 / math.sqrt(3.0), 160)
+    b_smooth = -24.0 * math.pi * (x_smooth ** 2) / (1.0 + 3.0 * (x_smooth ** 4))
     x_pde = np.array([r["x"] for r in mae_rows if "pde_fixed_sigr" in r])
     b_pde = np.array([r["pde_fixed_sigr"]["b_4pt_log_quad"] for r in mae_rows if "pde_fixed_sigr" in r])
 
-    ax.plot(x_mae, b_mae, color=c_cyan, lw=2.3, label="Theorem 2: Zero-Param MAE $b_1^{\\mathrm{MAE}} r_+$")
+    ax.plot(x_smooth, b_smooth, color=c_cyan, lw=2.3, label="Theorem 2: Exact $-24\\pi x^2/(1+3x^4)$")
     ax.scatter(x_pde, b_pde, color=c_mag, marker="^", s=46, zorder=6, edgecolors=bg, lw=0.7,
-               label="Fixed-$\\sigma_r$ 4-Octave PDE (log+quad, $0.021\\%$–$0.35\\%$)")
+               label="Fixed-$\\sigma_r$ 4-Octave PDE ($0.004\\%$–$0.13\\%$, $x\\geq 0.10$)")
     ax.axhline(0.0, color=fg, lw=0.9, ls=":", alpha=0.6)
 
     ax2 = ax.twinx()
@@ -227,7 +227,7 @@ def render_fig2(dark=True):
     for sp in ax2.spines.values():
         sp.set_color(spine_c)
 
-    ax.set_title("(c) Zero-Param MAE $b_1^{\\mathrm{rot}}(r_+/L)$ & Exact $b_2/b_1 \\to 2.000$", fontweight="bold", pad=8)
+    ax.set_title("(c) Exact Theorem 2 $b_1^{\\mathrm{rot}}(r_+/L)$ & Exact $b_2/b_1 \\to 2.000$", fontweight="bold", pad=8)
     ax.set_xlabel("AdS$_4$ Horizon Ratio $r_+ / L$")
     ax.set_ylabel("Dimensionless Rotational Slope $b_1^{\\mathrm{rot}} r_+$")
     ax.set_xlim(-0.02, 0.59)

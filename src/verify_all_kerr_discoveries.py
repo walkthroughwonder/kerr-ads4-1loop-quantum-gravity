@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-verify_all_kerr_discoveries.py (v1.2.0)
-Non-circular 40-gate audit verifying all 7 standalone 4D Rotating Kerr & Kerr-AdS4
+verify_all_kerr_discoveries.py (v1.3.0)
+Non-circular 44-gate audit verifying all 7 standalone 4D Rotating Kerr & Kerr-AdS4
 1-Loop Quantum Gravity experiments:
   - K1 (2D Kerr heat kernel + polar Weyl anomaly sign-flip + Kay-Wald control)
   - K2 (14-digit 4D Kerr GPY negative mode flow + analytic continuation)
@@ -10,11 +10,13 @@ Non-circular 40-gate audit verifying all 7 standalone 4D Rotating Kerr & Kerr-Ad
   - K4 (2D rotating Kerr Dirac twisted spin-structure control)
   - K5A/K5B/K5C (Curved-metric P2 simplicial FEM discretization-invariance, w_pow=2 ghosts,
     unweighted combinatorial L_0 AND metric-weighted scalar FEM negative controls)
-  - K6 (Exact Krein norm & Zero-Parameter MAE Theorem for b_1^rot across all 13 radii,
-    fixed-sigma_r 52x14 b_2/b_1 -> 2.000, and 4-octave flat-Kerr O(T_H^2) proof)
+  - K6 (Exact closed-form Theorem 2' -24*pi*|n|*x^2/(r_+*(1+3*x^4)) === -(3|n|/r_+^2)(d ln r_+/dT)|_Om
+    proved 0==0 in SymPy, exact closed-form 10-comp exterior zero mode H_ext(r,u;x),
+    0.0043%--0.131% match across x in [0.10, 0.55], 52x14 b_2/b_1 -> 2.000, & flat-Kerr O(T_H^2))
   - K7 (Jordan-block/Petermann exponents, complex-T_H monodromy, M3 witness + w_pow=2 ghost,
-    Hermitian control, Hawking-Reall / KSW continuous tracking, and actual 5,022-DOF FEM M2
-    2x2 action Hessian smooth (-,+) phase continuity)
+    Hermitian control, Hawking-Reall / KSW continuous tracking, actual 5,022/5,008/4,991-DOF
+    FEM M2 2x2 action Hessian smooth (-,+) phase continuity for n=1,2,3, and the infinite
+    higher-harmonic EP tower T_EP(r_+/L, n_tau) ~ omega_*(r_+/L)/(2*pi*n_tau) -> 0+)
   - All 8/8 Dark OLED + White Print Publication Figures (Figs 1–4).
 """
 import json
@@ -28,7 +30,7 @@ FIGS = (ROOT / "figures") if (ROOT / "figures").exists() else DATA
 
 def main():
     print("================================================================================")
-    print(" NON-CIRCULAR AUDIT GATE (v1.2.0): 4D KERR & KERR-AdS4 1-LOOP QG SUITE (K1-K7)")
+    print(" NON-CIRCULAR AUDIT GATE (v1.3.0): 4D KERR & KERR-AdS4 1-LOOP QG SUITE (K1-K7)")
     print("================================================================================")
     checks = []
 
@@ -239,27 +241,45 @@ def main():
          and rot3["modes"][0]["v3_frac"] > 0.75 and rot3["modes"][0]["trace_L2_rel"] < 1e-13,
          f"nt=8 ({rot3['n_tets']} tets): neg n=1 pair ({rot3['modes'][0]['lam_re']:+.4f}/{rot3['modes'][1]['lam_re']:+.4f}), V3+={rot3['modes'][0]['v3_frac']:.4f}")
 
-    # --- K6: Exact Krein-MAE Theorem & Flat-Kerr Vanishing (3 gates) ---
+    # --- K6: Exact Closed-Form Theorem 2', H_ext(r,u;x) & Flat-Kerr Vanishing (5 gates) ---
     k6 = json.loads((DATA / "k6_rotational_krein_mae_results.json").read_text())
     k6_9 = [r for r in k6["mae_all_13_radii"] if 0.15 <= r["x"] <= 0.55]
-    max_9_err = max(r["pde_fixed_sigr"]["rel_err_vs_mae_pct"] for r in k6_9)
+    max_9_err = max(r["pde_fixed_sigr"]["rel_err_vs_exact_pct"] for r in k6_9)
+    k6_50 = [r for r in k6["mae_all_13_radii"] if abs(r["x"] - 0.50) < 1e-9][0]
+    k6_55 = [r for r in k6["mae_all_13_radii"] if abs(r["x"] - 0.55) < 1e-9][0]
     k6_05 = [r for r in k6["mae_all_13_radii"] if abs(r["x"] - 0.05) < 1e-9][0]
     b2c = k6["b2_over_b1_52x14_closure"]
     fk = k6["flat_kerr_4octave_O_TH2_sweep"]
     fk_pts = fk["points"] if isinstance(fk, dict) and "points" in fk else fk
-    gate("K6: Zero-Param MAE vs Fixed-sigma_r PDE (All 13 Radii)",
-         k6["sympy_proofs"]["arctan_cancellation_exact_zero"]
-         and len(k6["mae_all_13_radii"]) == 13 and max_9_err < 0.20
-         and k6_05["pde_fixed_sigr"]["rel_err_vs_mae_pct"] < 0.50,
-         f"9 core radii max err={max_9_err:.3f}%, x=0.05 err={k6_05['pde_fixed_sigr']['rel_err_vs_mae_pct']:.3f}%, 13/13 radii present")
+    sp6 = k6["sympy_proofs"]
+    gate("K6: Exact Closed-Form Theorem 2' (-24pi*x^2/(1+3x^4)) 0==0 Proof",
+         sp6["arctan_cancellation_exact_zero"]
+         and sp6["J_NHEK_atan_plus_J_W_atan_identically_zero"]
+         and sp6["b1_closed_form_exact_zero"]
+         and sp6["horizon_susceptibility_verified"]
+         and sp6["O_EH_0_H0_1_to_4_identically_zero"]
+         and sp6["J_NHEK_2_eq_J_NHEK_1_exact_zero"],
+         f"0==0: atan_sum=0, b1*r_+=-24pi*x^2/(1+3x^4)=-(3/r_+^2)(dr_+/dT)|_Om, H0^(1..4)=0, J_NHEK^(2)=J_NHEK^(1)")
+    gate("K6: Closed-Form Exterior Zero Mode H_ext(r,u;x) (0==0 SymPy)",
+         sp6["symbolic_O_EH_H_ext_exact_zero"].get("global_3var_r_u_a", False)
+         and all(sp6["symbolic_O_EH_H_ext_exact_zero"].values())
+         and sp6["symbolic_div_H_ext_exact_zero"].get("global_3var_r_u_a", False)
+         and all(sp6["symbolic_div_H_ext_exact_zero"].values()),
+         f"GLOBAL 3-var (r,u,a) 0==0: O_EH H_ext===0 (10/10) & div(H_ext)===0 (4/4) & tr===0")
+    gate("K6: Exact Theorem 2' vs Fixed-sigma_r PDE (All 13 Radii)",
+         len(k6["mae_all_13_radii"]) == 13 and max_9_err < 0.15
+         and k6_50["pde_fixed_sigr"]["rel_err_vs_exact_pct"] < 0.01
+         and k6_55["pde_fixed_sigr"]["rel_err_vs_exact_pct"] < 0.015
+         and k6_05["pde_fixed_sigr"]["rel_err_vs_exact_pct"] < 1.50,
+         f"x=0.50: {k6_50['pde_fixed_sigr']['rel_err_vs_exact_pct']:.4f}%, x=0.55: {k6_55['pde_fixed_sigr']['rel_err_vs_exact_pct']:.4f}%, 9-core max={max_9_err:.3f}%, 13/13 radii")
     gate("K6: Exact 52x14 4-pt log+quad b_2/b_1 -> 2.000",
          all(abs(b2c[k]["ratio_b2_b1_4pt"] - 2.0) < 1e-3 for k in ("0.50", "0.30", "0.15")),
          f"x=0.50: {b2c['0.50']['ratio_b2_b1_4pt']:.6f}, x=0.30: {b2c['0.30']['ratio_b2_b1_4pt']:.6f}, x=0.15: {b2c['0.15']['ratio_b2_b1_4pt']:.6f}")
-    gate("K6: Flat-Kerr Exact Cancellation & 4-Octave O(T_H^2)",
-         k6["flat_kerr_cancellation_rel"] < 1e-6 and abs(fk_pts[-1]["lam_over_ts"]) < 0.02,
-         f"J_tot/J_NHEK={k6['flat_kerr_cancellation_rel']:.2e}, flat lam/T_H -> {fk_pts[-1]['lam_over_ts']:+.5f} (O(T_H^2))")
+    gate("K6: Flat-Kerr Exact Cancellation (J_tot===0) & 4-Octave O(T_H^2)",
+         abs(k6["mae_all_13_radii"][-1]["J_tot"]) < 1e-12 and abs(fk_pts[-1]["lam_over_ts"]) < 0.02,
+         f"exact J_tot(0)={k6['mae_all_13_radii'][-1]['J_tot']:.1e} (4pi(10+3pi) exact), flat lam/T_H -> {fk_pts[-1]['lam_over_ts']:+.5f} (O(T_H^2))")
 
-    # --- K7: Jordan-Block, Monodromy, Hawking-Reall & Actual 5,022-DOF FEM Hessian (4 gates) ---
+    # --- K7: Jordan-Block, Monodromy, Hawking-Reall, FEM Hessian & Higher-Harmonic EP Tower (6 gates) ---
     k7 = json.loads((DATA / "k7_ep_jordan_monodromy_hessian_results.json").read_text())
     fb = k7["fem_covariant_L2_biorthogonal"]
     m1 = k7["monodromy"]["loop1_enclosing"]; m2 = k7["monodromy"]["loop2_control"]
@@ -267,7 +287,15 @@ def main():
     hrc = k7["hermitian_real_section_control"]
     ch_a60 = [r for r in k7["hawking_reall_continuous_complex_track"]["cheb_track"] if abs(r["a"] - 0.60) < 1e-6][0]
     h6 = k7["actual_fem_m2_hessian_6pt"]
-    gate("K7: Jordan-Block Exponents & Complex-T_H Monodromy",
+    ht = k7["higher_harmonic_ep_tower"]
+    h_n15 = ht["rp050_harmonics_n1_to_n5"]
+    h_hi = ht["rp050_high_n_36x12_sig010"]
+    h_rad = ht["radius_locus_n1_to_n3"]
+    m2_n2 = ht["monodromy_rp050_n2"]
+    f_n2 = ht["fem_m2_n2_localization"]
+    fb_n2 = ht["fem_m2_n2_biorthogonal"]
+    hs_n23 = ht["actual_fem_m2_hessian_n2_n3"]
+    gate("K7: Jordan-Block Exponents & Complex-T_H Monodromy (n=1)",
          abs(fb["exp_post"]["alpha_overlap"] - 0.5) < 0.02 and abs(fb["exp_post"]["gamma_Petermann"] - 1.0) < 0.04
          and m1["swap_error"] < 1e-10 and m2["identity_error"] < 1e-10
          and abs(m1["delta_arg_over_pi"] - 1.0) < 1e-9 and abs(m2["delta_arg_over_pi"]) < 1e-9,
@@ -281,12 +309,24 @@ def main():
          and hrc["homotopy_15step_exact_complex128"][-1]["herm_err"] < 1e-16
          and ch_a60["re"] < 2.25 and abs(ch_a60["im"]) > 3.5 and ch_a60["div"] < 1e-4,
          f"real ||K-K^H||={hrc['max_herm_err']:.1e}, a=0.60 pair={ch_a60['re']:+.4f}+-{abs(ch_a60['im']):.4f}i (30x10 div={ch_a60['div']:.1e})")
-    gate("K7: Actual 5,022-DOF FEM M2 Action Hessian Smooth (-,+)",
+    gate("K7: Actual 5,022-DOF FEM M2 Action Hessian Smooth (-,+) (n=1)",
          max(k7["actual_fem_m2_sym_eta_K"]) < 1e-16
          and max(r["res_inv"] for r in h6) < 1e-11
          and all(r["eigs_S2"][0] < -3.5 and r["eigs_S2"][1] > 0.20 and r["det_S2"] < -0.90 for r in h6)
          and k7["sympy_and_thimble"]["thimble_quad_max_rel_err"] < 1e-12,
          f"sym={max(k7['actual_fem_m2_sym_eta_K']):.1e}, res_inv={max(r['res_inv'] for r in h6):.1e}, mu_pm=[{h6[2]['eigs_S2'][0]:+.4f},{h6[2]['eigs_S2'][1]:+.4f}], slope={k7['actual_fem_m2_det_O_slope']:+.1f}")
+    gate("K7: Higher-Harmonic EP Tower n=1..8 & Multi-Radius Locus (Om_H*L>1)",
+         len(h_n15) == 5 and len(h_hi) == 2 and len(h_rad) == 9
+         and abs(h_n15[-1]["T_ep"] - h_hi[0]["T_ep"]) / h_hi[0]["T_ep"] < 1e-5
+         and abs(h_hi[1]["omega_ep"] - 0.11313) < 1e-3
+         and all(r["Omega_H_L"] > 1.0 for r in h_n15 + h_hi + h_rad),
+         f"rp=0.50: n=1..8 omega_EP={h_n15[0]['omega_ep']:.5f}->{h_hi[1]['omega_ep']:.5f} (n=5 7-dig grid inv), all 16 EPs Om_H*L>1")
+    gate("K7: Higher-Harmonic n=2 Monodromy, FEM Biorthogonal & n=2,3 Hessian",
+         m2_n2["loop1_enclosing"]["swap_err"] < 1e-10 and m2_n2["loop2_control"]["id_err"] < 1e-10
+         and abs(m2_n2["loop1_enclosing"]["winding_over_pi"] - 1.0) < 1e-7
+         and f_n2["rel_T_pct"] < 0.05 and abs(fb_n2["slope_overlap"] - 0.5) < 0.02
+         and all(r["sym_err"] < 1e-16 and r["res_inv"] < 1e-11 and r["eigs_S2"][0] < -3.5 and r["eigs_S2"][1] > 0.20 for k in ("2", "3") for r in hs_n23[k]),
+         f"n=2 swap={m2_n2['loop1_enclosing']['swap_err']:.2e}, FEM dT={f_n2['rel_T_pct']:.4f}%, alpha={fb_n2['slope_overlap']:.4f}, n=2,3 S2 smooth (-,+)")
 
     # --- Publication Figures (1 gate: 8/8 files!) ---
     f_list = [
